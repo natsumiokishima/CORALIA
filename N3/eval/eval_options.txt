@@ -1,0 +1,2 @@
+LS_BUCKET_MODE progress8kpabs
+LS_PROGRESS_COEFF eval/progress.bin

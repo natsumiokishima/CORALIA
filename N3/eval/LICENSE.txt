@@ -1,0 +1,14 @@
+NAGISA_V3.1 の評価データ　作者 nagisa
+本版では nn.bin、progress.bin、eval_options.txt を改変せずに使用しています。
+GNU General Public License version 3 の全文は１つ上の階層の LICENSE にあります。
+
+NAGISA_V3.1 は v3 と同一の評価関数と NNUE 構成を使用します。
+https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v3.1
+権利者は KifuLens で v3 の評価関数と進行度係数に GNU GPL version 3 を適用しています。
+https://github.com/keinoda/KifuLens/blob/02a8fd30af4ebb0384991bba97c257702c950843/THIRD_PARTY_NOTICES.md#L47-L67
+同梱の notices/KifuLens/THIRD_PARTY_NOTICES.md にある NAGISA v3 の項を参照してください。
+当該２ファイルの SHA-256 は上記の記載と一致します。
+
+e6b0b6ac99e95922ceba11633cc8e329968b152d7a79910156405f8a7ea9cdb9  nn.bin
+e7ed0eef88868335f9a46c58a121dccb5ad82a5eb1c8ee12de90365ab351e37d  progress.bin
+ed066697b8c3dd44c459968408524852552e0b5047fd59545c361870306fb184  eval_options.txt

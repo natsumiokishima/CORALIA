@@ -1,0 +1,2 @@
+search evals 6190270 with_capture 5538784 good_capture(SEE>0) 3715415
+qsearch evals 3195884 with_capture 2809200 good_capture(SEE>0) 1672896

@@ -1,0 +1,26 @@
+﻿局,手目,探索条件,MultiPV,第１候補,表示,bestmove,確定除外のログ,終了時の全初手,第１候補の読み筋
+1,157,movetime 5000,1,P*5g,mate -10,P*5g,G*4g P*4g,P*5g,P*5g B*5h 6g7h 5h6i+ 7h8h S*7i 8h9h L*9f 8i9g G*8h
+1,157,movetime 5000,3,P*5g,mate -10,P*5g,G*4g P*4g,P*5g G*5g 6g7f,P*5g B*5h 6g7h 5h6i+ 7h8h S*7i 8h9h G*8h 9h9g L*9f
+1,157,movetime 5000,5,P*5g,mate -10,P*5g,G*4g P*4g,P*5g G*5g 6g7f 6g7h 6g6f,P*5g B*5h 6g7h 5h6i+ 7h8h S*7i 8h9h L*9f 8i9g G*8h
+1,157,movetime 5000,10,P*5g,mate -10,P*5g,G*4g P*4g,P*5g G*5g 6g7f 6g7h 6g6f 6g5h 6g5f,P*5g B*5h 6g7h 5h6i+ 7h8h S*7i 8h9h L*9f 8i9g G*8h
+1,157,infinite / 5秒でstop,5,P*5g,mate -10,P*5g,G*4g P*4g,P*5g G*5g 6g7f 6g7h 6g6f,P*5g B*5h 6g7h 5h6i+ 7h8h S*7i 8h9h L*9f 8i9g G*8h
+3,137,movetime 5000,1,5a7c,mate 3,5a7c,,5a7c,5a7c 5e4d L*4e
+3,137,movetime 5000,3,5a7c,mate 3,5a7c,,5a7c 5g5f 5a3c,5a7c 5e4d L*4e
+3,137,movetime 5000,5,5a7c,mate 3,5a7c,,5a7c 5g5f 5a3c L*5f 3g3h,5a7c 5e4d L*4e
+3,137,movetime 5000,10,5a7c,mate 3,5a7c,,5a7c 5g5f 5a3c L*5f 3g3h P*4h L*4h 5h4g 5h4i L*6h,5a7c 5e4d L*4e
+3,137,infinite / 5秒でstop,5,5a7c,mate 3,5a7c,,5a7c 5g5f 5a3c L*5f 3g3h,5a7c 5e4d L*4e
+36,138,movetime 5000,1,1c2d,mate -12,1c2d,N*1d P*1d R*1d,1c2d,1c2d B*4b 3b3c G*1d 2d3e P*3f 3e4d G*5d 4d5d 4b6d+ 5d4d S*5c
+36,138,movetime 5000,3,1c2d,mate -12,1c2d,N*1d P*1d R*1d,1c2d,1c2d B*4b 3b3c G*1d 2d3e P*3f 3e4d G*5d 4d5d 4b6d+ 5d4d S*5c
+36,138,movetime 5000,5,1c2d,mate -12,1c2d,N*1d P*1d R*1d,1c2d,1c2d B*4b 3b3c G*1d 2d3e P*3f 3e4d G*5d 4d5d 4b6d+ 5d4d S*5c
+36,138,movetime 5000,10,1c2d,mate -12,1c2d,N*1d P*1d R*1d,1c2d,1c2d B*4b 3b3c G*1d 2d3e P*3f 3e4d G*5d 4d5d 4b6d+ 5d4d S*5c
+36,138,infinite / 5秒でstop,5,1c2d,mate -12,1c2d,N*1d P*1d R*1d,1c2d,1c2d B*4b 3b3c G*1d 2d3e P*3f 3e4d G*5d 4d5d 4b6d+ 5d4d S*5c
+47,167,movetime 5000,1,2a2c,mate 5,2a2c,,2a2c,2a2c 2h3h 2c2i 3h4g S*3h
+47,167,movetime 5000,3,2a2c,mate 5,2a2c,,2a2c S*1g S*2i,2a2c 2h3h 2c2i 3h4g S*3h
+47,167,movetime 5000,5,2a2c,mate 5,2a2c,,2a2c S*1g S*2i B*1g G*2i,2a2c 2h3h 2c2i 3h4g S*3h
+47,167,movetime 5000,10,2a2c,mate 5,2a2c,,2a2c S*1g S*2i B*1g G*2i S*3i P*2i B*3i B*4f S*3g,2a2c 2h3h 2c2i 3h4g S*3h
+47,167,infinite / 5秒でstop,5,2a2c,mate 5,2a2c,,2a2c S*1g S*2i B*1g G*2i,2a2c 2h3h 2c2i 3h4g S*3h
+53,193,movetime 5000,1,P*9e,mate -8,P*9e,,P*9e,P*9e P*9c 9d9c 9g9e+ 9c8b G*7a 8b8c N*9a
+53,193,movetime 5000,3,P*9e,mate -8,P*9e,,P*9e,P*9e P*9c 9d9c 9g9e+ 9c8b G*7a 8b8c N*9a
+53,193,movetime 5000,5,P*9e,mate -8,P*9e,,P*9e,P*9e P*9c 9d9c 9g9e+ 9c8b G*7a 8b8c N*9a
+53,193,movetime 5000,10,P*9e,mate -8,P*9e,,P*9e,P*9e P*9c 9d9c 9g9e+ 9c8b G*7a 8b8c N*9a
+53,193,infinite / 5秒でstop,5,P*9e,mate -8,P*9e,,P*9e,P*9e P*9c 9d9c 9g9e+ 9c8b G*7a 8b8c N*9a

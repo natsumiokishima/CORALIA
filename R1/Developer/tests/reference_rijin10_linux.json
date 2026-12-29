@@ -1,0 +1,244 @@
+{
+ "options": [
+  "option name BookDepthLimit type spin default 16",
+  "option name BookDir type string default book",
+  "option name BookEvalBlackLimit type spin default 0",
+  "option name BookEvalDiff type spin default 30",
+  "option name BookEvalWhiteLimit type spin default -140",
+  "option name BookFile type combo default no_book",
+  "option name BookIgnoreRate type spin default 0",
+  "option name BookMoves type spin default 16",
+  "option name BookOnTheFly type check default false",
+  "option name BookPvMoves type spin default 8",
+  "option name ConsiderBookMoveCount type check default false",
+  "option name ConsiderationMode type check default false",
+  "option name DebugLogFile type string default <empty>",
+  "option name DepthLimit type spin default 0",
+  "option name DifficultyFile type string default <empty>",
+  "option name DrawValueBlack type spin default -2",
+  "option name DrawValueWhite type spin default -2",
+  "option name EnteringKingRule type combo default CSARule27",
+  "option name EvalDir type string default eval",
+  "option name FV_SCALE type spin default 24",
+  "option name FlippedBook type check default true",
+  "option name GenerateAllLegalMoves type check default false",
+  "option name IgnoreBookPly type check default false",
+  "option name MaxMovesToDraw type spin default 0",
+  "option name MinimumThinkingTime type spin default 2000",
+  "option name MultiPV type spin default 1",
+  "option name NarrowBook type check default false",
+  "option name NetworkDelay type spin default 120",
+  "option name NetworkDelay2 type spin default 1120",
+  "option name NodesLimit type spin default 0",
+  "option name NumaPolicy type string default auto",
+  "option name OpeningTimeEval type spin default 100",
+  "option name OpeningTimePly type spin default 30",
+  "option name OpeningTimeRatio type spin default 40",
+  "option name OutputFailLHPV type check default true",
+  "option name PvInterval type spin default 300",
+  "option name QuietDecay type check default true",
+  "option name QuietDecayBucket type spin default 4",
+  "option name QuietDecayEnd type spin default 24",
+  "option name QuietDecayStart type spin default 16",
+  "option name ResignValue type spin default 99999",
+  "option name RoundUpToFullSecond type check default true",
+  "option name SlowMover type spin default 100",
+  "option name Stochastic_Ponder type check default false",
+  "option name Threads type spin default 4",
+  "option name USI_Hash type spin default 1024",
+  "option name USI_OwnBook type check default true",
+  "option name USI_Ponder type check default false"
+ ],
+ "settings": {
+  "Threads": 1,
+  "USI_Hash": 64,
+  "USI_OwnBook": "false",
+  "BookFile": "no_book",
+  "PvInterval": 0,
+  "MultiPV": 1
+ },
+ "results": [
+  {
+   "position": "startpos",
+   "depth": 8,
+   "bestmove": "2g2f",
+   "unit": "cp",
+   "score": 167,
+   "nodes": 1029,
+   "pv": [
+    "2g2f",
+    "3c3d",
+    "7g7f",
+    "8c8d"
+   ]
+  },
+  {
+   "position": "startpos moves 7g7f 3c3d 2g2f",
+   "depth": 8,
+   "bestmove": "4a3b",
+   "unit": "cp",
+   "score": -145,
+   "nodes": 2400,
+   "pv": [
+    "4a3b",
+    "2f2e",
+    "8c8d",
+    "2e2d",
+    "2c2d",
+    "2h2d",
+    "P*2c"
+   ]
+  },
+  {
+   "position": "startpos moves 2g2f 8c8d 2f2e 8d8e 7g7f 3c3d 7i7h 4a3b",
+   "depth": 8,
+   "bestmove": "8h7g",
+   "unit": "cp",
+   "score": 144,
+   "nodes": 2285,
+   "pv": [
+    "8h7g",
+    "2b7g+",
+    "7h7g",
+    "3a2b"
+   ]
+  },
+  {
+   "position": "startpos moves 7g7f 3c3d 2g2f 4c4d 4g4f 2b3c 3i4h 3a3b 4h4g 8b4b 4g5f",
+   "depth": 8,
+   "bestmove": "9c9d",
+   "unit": "cp",
+   "score": -254,
+   "nodes": 2005,
+   "pv": [
+    "9c9d",
+    "9g9f",
+    "5a6b",
+    "1g1f"
+   ]
+  },
+  {
+   "position": "sfen ln1g2snl/1r2k1gb1/p1sppp1p1/6p1p/2p6/P4PP1P/1PPPPSN2/1BG3GR1/LNS1K3L w Pp 32",
+   "depth": 8,
+   "bestmove": "7c6d",
+   "unit": "cp",
+   "score": 5,
+   "nodes": 2556,
+   "pv": [
+    "7c6d",
+    "5i4h",
+    "9c9d"
+   ]
+  },
+  {
+   "position": "sfen ln1gk1bnl/1r1s2g2/2p2s1pp/3pppp2/pp6P/2PP2P2/PPBSPPN2/2G3S2/LN2KG1RL w P 32",
+   "depth": 8,
+   "bestmove": "6a5b",
+   "unit": "cp",
+   "score": -193,
+   "nodes": 1643,
+   "pv": [
+    "6a5b",
+    "4i4h",
+    "7c7d"
+   ]
+  },
+  {
+   "position": "sfen ln3k1nl/1r2gsg2/p2p1p1pp/2pspb3/1p6P/P1P3R2/1PSPPPP2/1BG3S2/LN3GKNL w 2P 32",
+   "depth": 8,
+   "bestmove": "2a3c",
+   "unit": "cp",
+   "score": -37,
+   "nodes": 2605,
+   "pv": [
+    "2a3c",
+    "3f3d",
+    "8a7c",
+    "6g6f"
+   ]
+  },
+  {
+   "position": "sfen lns1k3l/1r2g1gs1/2ppppnp1/p5R1p/9/2P3P2/P1BPPPN1P/2S1K1SP1/LN1G1G2L w 2Pbp 32",
+   "depth": 8,
+   "bestmove": "P*8h",
+   "unit": "cp",
+   "score": -90,
+   "nodes": 10155,
+   "pv": [
+    "P*8h",
+    "P*8c",
+    "8b8c",
+    "P*8d",
+    "8c8b",
+    "7g8h",
+    "4c4d",
+    "3d4d",
+    "5b4c",
+    "4d4c+",
+    "3b4c",
+    "8h6f"
+   ]
+  },
+  {
+   "position": "sfen ln1g3nl/1r1s1kg2/4ppspp/p1pp2p2/6PP1/PSPP5/1P2PPN1P/2GK1S1R1/LN3G2L w BPb 32",
+   "depth": 8,
+   "bestmove": "3d3e",
+   "unit": "cp",
+   "score": 97,
+   "nodes": 2550,
+   "pv": [
+    "3d3e",
+    "4g4f",
+    "4c4d",
+    "4h4g",
+    "6b6c",
+    "2e2d",
+    "2c2d"
+   ]
+  },
+  {
+   "position": "sfen ln3k1nl/1r2g1g2/p1sp1pspp/4p1p2/1pb5P/3P1PPP1/PPBSPSN2/2G1G2R1/LN2K3L w Pp 32",
+   "depth": 8,
+   "bestmove": "7c7d",
+   "unit": "cp",
+   "score": 6,
+   "nodes": 2732,
+   "pv": [
+    "7c7d",
+    "2h2i",
+    "4c4d",
+    "5i4h"
+   ]
+  },
+  {
+   "position": "sfen l2g3nl/1r3kg2/p1nppp1p1/2ps1sp1p/Pp7/2PP1PPP1/1PS1PSN1P/2GR2G2/LN2K3L w Bb 32",
+   "depth": 8,
+   "bestmove": "2a3c",
+   "unit": "cp",
+   "score": -128,
+   "nodes": 6795,
+   "pv": [
+    "2a3c",
+    "6h4h",
+    "6a5b",
+    "4h4i",
+    "8b8d",
+    "5i5h"
+   ]
+  },
+  {
+   "position": "sfen l2gk2nl/1r4g2/2nsp1spp/2pp1pp2/pp5PP/2PP1PP2/PPS1PSN2/2G1G2R1/LN2K3L w Bb 32",
+   "depth": 8,
+   "bestmove": "6a5b",
+   "unit": "cp",
+   "score": 118,
+   "nodes": 2439,
+   "pv": [
+    "6a5b",
+    "5i4h",
+    "5a6b",
+    "5g5f"
+   ]
+  }
+ ]
+}

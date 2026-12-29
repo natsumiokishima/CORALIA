@@ -1,0 +1,10 @@
+id name CORALIA R1 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 4, 'USI_Hash': 64, 'BookFile': 'no_book', 'USI_OwnBook': 'false', 'MultiPV': 5, 'ConsiderationMode': 'true', 'PvInterval': 0}
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+PASS ConsiderationMode, four workers, depth 18, history and SFEN
+  3e3c=mate(1) 2e3c+=mate(3) 2d3b+=cp(6196) 9h8g=cp(6054) 3f4e=cp(5203) bestmove 3e3c
+PASS ConsiderationMode, one-ply mate, four secondary rows
+PASS invalid restriction never becomes unrestricted or a mate score
+PASS spaced AddOn spelling and stock fallback when disabled

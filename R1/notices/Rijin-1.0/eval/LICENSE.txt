@@ -1,0 +1,12 @@
+Rijin 1.0 の評価関数 (nn.bin)
+
+このファイルは クリエイティブ・コモンズ 表示 4.0 国際 ライセンス (CC BY 4.0) で提供します。
+https://creativecommons.org/licenses/by/4.0/deed.ja
+https://creativecommons.org/licenses/by/4.0/legalcode.ja
+
+表示 (クレジット) の例: 「Rijin 1.0 の評価関数 (CC BY 4.0)」
+
+学習に用いたデータ (提供元の条件にも従ってください):
+- Knowledge_distilled_dataset_by_ponkotsuWCSC36 (Hugging Face、penguinkumimanu 氏)。局面は nodchip 氏の公開データ、評価値は ponkotsu_WCSC35 (jj1guj 氏) による
+- Knowledge_distilled_dataset_by_DLSuisho15b_unique (Hugging Face、washiun 氏、評価値は DL 水匠 (たややん氏) による)
+学習器: BulletOu (やねうら王プロジェクト、MIT License)

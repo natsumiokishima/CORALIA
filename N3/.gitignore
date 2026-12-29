@@ -1,0 +1,28 @@
+# ビルドで作られるもの
+/CORALIA.exe
+/engine/
+/dist/
+/build-work/
+/build-logs/
+/Developer/build/
+/Developer/obj/
+/Developer/verification/
+/Developer/tools/offline/
+/Developer/source/eval/nnue/architectures/SFNN_halfkahm2_1024_15_64_ls9.h
+__pycache__/
+*.pyc
+*.o
+*.rsp
+*.profraw
+*.profdata
+/logs/
+
+# 評価関数の本体。Release の Windows 用 ZIP で配布する
+/eval/nn.bin
+
+# 利用者の設定と定跡
+/engine_options.txt
+/eval_options.txt
+/book/*
+!/book/README.txt
+!/book/standard_book.db

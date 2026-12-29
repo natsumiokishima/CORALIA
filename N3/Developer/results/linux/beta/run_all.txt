@@ -1,0 +1,430 @@
+CORALIA_AVX2: command prefix [] / time factor 1
+Optional independent replay omitted (cshogi is not installed).
+[1/18] CORALIA_AVX2 test_reference (+0.0s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'PvInterval': 0, 'MultiPV': 1}
+candidate 01 depth 8 bestmove 7g7f score cp 52 nodes 1990
+candidate 02 depth 8 bestmove 4a3b score cp -31 nodes 2714
+candidate 03 depth 8 bestmove 8h7g score cp 73 nodes 2233
+candidate 04 depth 8 bestmove 7a7b score cp -112 nodes 2176
+candidate 05 depth 8 bestmove 9c9d score cp 1 nodes 4353
+candidate 06 depth 8 bestmove 2a3c score cp -71 nodes 1756
+candidate 07 depth 8 bestmove 2a3c score cp -54 nodes 2581
+candidate 08 depth 8 bestmove 4c4d score cp 4 nodes 5071
+candidate 09 depth 8 bestmove 3d3e score cp 96 nodes 4136
+candidate 10 depth 8 bestmove 7c7d score cp -20 nodes 1599
+candidate 11 depth 8 bestmove 2a3c score cp -68 nodes 2064
+candidate 12 depth 8 bestmove 8b8a score cp -2 nodes 2989
+PASS 43 NAGISA USI defaults + CORALIA_AddOn, 12 depth-8 positions, bestmove/score/nodes/PV identical with add-on off
+[2/18] CORALIA_AVX2 verify (+2.5s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'PvInterval': 0, 'MultiPV': 5}
+[attack152] position sfen l7l/4+B1+N2/p6pp/5pp2/1p2ngP2/2PP2k1S/PPGGS2+bP/2K1R1s2/L5+n1L b RG4Psn2p 153
+  go movetime 500
+  5h3h=mate(15) 1f2g=cp(1457) 5b3d=cp(1396) G*4h=cp(1354) 5b6c=cp(1310) bestmove 5h3h
+  PASS (475.1 ms)
+[defense153] position sfen l7l/4+B1+N2/p6pp/5pp2/1p2ngP2/2PP2k1S/PPGGS2+bP/2K1R1s2/L5+n1L b RG4Psn2p 153 moves 5h3h
+  go movetime 500
+  2g3h=mate(-14) 3i3h=mate(-12) N*3g=mate(-10) S*3g=mate(-10) 2g3g=mate(-6) bestmove 2g3h
+  PASS (475.1 ms)
+[attack154] position sfen l7l/4+B1+N2/p6pp/5pp2/1p2ngP2/2PP2k1S/PPGGS2+bP/2K1R1s2/L5+n1L b RG4Psn2p 153 moves 5h3h 2g3h
+  go movetime 500
+  S*2g=mate(13) R*6h=cp(544) R*5h=cp(536) 6g6h=cp(497) R*1h=cp(387) bestmove S*2g
+  PASS (475.1 ms)
+[two_plus_three] position sfen l1s6/6g1g/p2Pppnpk/3p2N1p/6PP1/4PP1n1/P5+n1P/7S1/L4s1KL w R4Pr2b2gslp 162
+  go movetime 500 searchmoves P*7d G*3h P*8g S*3h P*3f
+  S*3h=mate(1) G*3h=mate(1) P*8g=cp(35550) P*7d=cp(35550) P*3f=cp(35550) bestmove S*3h
+  PASS (475.6 ms)
+[interpositions185] position sfen l7l/2+P2n1s1/p2p3k1/2g5p/2pbp1+R2/6S1P/Pp1PPPS2/B4GKR1/L8 w G2N2Pgsnl4p 186
+  go movetime 1000
+  2c1b=mate(-8) 2c1c=mate(-4) bestmove 2c1b
+  PASS (949.6 ms)
+[hisshi95] position sfen l2g2snl/2+P2k3/2ppp1Sgp/1p3ppp1/9/1P3P3/3gPS+b+sP/L5N2/3r1GKPL w Prb2n3p 96
+  go depth 9 searchmoves 4b3c
+  4b3c=cp(35552) bestmove 4b3c
+  PASS (1.5 ms)
+[arabella118_d18] position sfen k8/5SP2/pg2+Np2s/2psB4/1S7/2P2P2P/1K2P4/1L1+r3+r1/LN3b2L b L5P3g2n5p 119
+  go depth 18
+  L*7h=cp(-35542) 8g8f=cp(-35544) 8g9f=cp(-35544) P*8f=cp(-35544) L*8f=cp(-35544) bestmove L*7h
+  PASS (2474.5 ms)
+[arabella118] position sfen k8/5SP2/pg2+Np2s/2psB4/1S7/2P2P2P/1K2P4/1L1+r3+r1/LN3b2L b L5P3g2n5p 119
+  go depth 22
+  L*7h=cp(-35542) P*8f=cp(-35544) L*8f=cp(-35544) 8g8f=cp(-35544) 8g9f=cp(-35544) bestmove L*7h
+  PASS (3463.3 ms)
+[useful_check101_d16] position sfen l2+P4l/2pRl3k/p2+Bp+N1pp/5p3/2b1S4/1p5GP/PP1GP1P2/3S3K1/L4G1N+n w RG2SN2P3p 102
+  go depth 16
+  P*3b=cp(-35544) 1i2i=cp(-35542) 1c1d=cp(-35548) 2c2d=cp(-35548) 5c5d=cp(-35551) bestmove P*3b
+  PASS (71.6 ms)
+[useful_check101] position sfen l2+P4l/2pRl3k/p2+Bp+N1pp/5p3/2b1S4/1p5GP/PP1GP1P2/3S3K1/L4G1N+n w RG2SN2P3p 102
+  go depth 18
+  P*3b=cp(-35544) 1c1d=cp(-35548) 2c2d=cp(-35548) 1i2i=cp(-35544) 5c5d=cp(-35551) bestmove P*3b
+  PASS (108.0 ms)
+[board_before_drop] position sfen 7lk/9/7+PP/8r/9/9/9/9/K8 b G 1
+  go movetime 500 searchmoves G*1b 2c1b
+  2c1b=mate(1) G*1b=mate(1) bestmove 2c1b
+  PASS (475.3 ms)
+[game187_83] position sfen l6nl/4g1g1k/1r3s+Ppp/4p2+S1/p1P2N2B/PP1GP4/3PsP2P/2G4+p1/LN1K4L b BN3Prs2p 83
+  go movetime 500
+  2d2c=mate(17) 3c2c=mate(17) B*3d=cp(-86) 3c3b=cp(-444) 3c4c=cp(-547) bestmove 2d2c
+  PASS (475.0 ms)
+[game187_85] position sfen l6nl/4g1g1k/1r3s+Ppp/4p2+S1/p1P2N2B/PP1GP4/3PsP2P/2G4+p1/LN1K4L b BN3Prs2p 83 moves 2d2c 3b2c
+  go movetime 500
+  3c2c=mate(15) B*4a=cp(-583) P*2d=cp(-585) 6i7i=cp(-591) N*4i=cp(-644) bestmove 3c2c
+  PASS (475.4 ms)
+Result: 13/13 passed. Failed:
+[3/18] CORALIA_AVX2 test_display (+14.7s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'PvInterval': 0, 'MultiPV': 5}
+PASS id author Natsumi Okishima, ChatGPT and Claude / NAGISA_V3.1 by nagisa / YaneuraOu
+PASS option name Threads type spin default 4 min 1 max 1024
+  N*2d=mate(7) 2h2b+=mate(7) G*2c=mate(21) P*2c=cp(4470) G*3c=cp(2642) bestmove N*2d
+PASS 186 unrestricted batches 26 PV 2h2b+ 1b2b S*3c 2b1b G*2b 1b1c 3e2d
+  N*2d=mate(7) 2h2b+=mate(7) G*2c=mate(21) N*1e=cp(3106) 3g2f=cp(930) bestmove N*2d
+PASS 186 2h2b+ 2h2b N*2d G*2c N*1e 3g2f batches 33 PV 2h2b+ 1b2b S*3c 2b1b G*2b 1b1c 3e2d
+  2h2b+=mate(7) bestmove 2h2b+
+PASS 186 2h2b 2h2b+ batches 213 PV 2h2b+ 1b2b S*3c 2b1b G*2b 1b1c 3e2d
+  2h2b+=mate(7) bestmove 2h2b+
+PASS 186 2h2b+ 2h2b batches 204 PV 2h2b+ 1b2b S*3c 2b1b G*2b 1b1c 3e2d
+  2h2b=mate(7) bestmove 2h2b
+PASS 186 2h2b batches 225 PV 2h2b 1b2b S*3c 2b1b G*2b 1b1c 3e2d
+  4i3h+=mate(1) bestmove 4i3h+
+PASS silver identical one-ply mates merged
+  4i3h+=mate(1) 4i3h=mate(3) bestmove 4i3h+
+PASS silver distinct mates kept
+  3e3c=mate(1) 2e3c+=mate(3) 2d3b+=cp(2693) 9h8g=cp(2393) 2d1b+=cp(2045) bestmove 3e3c
+PASS 192 mate in one remains playable
+PASS 193 infinite/stop info depth 1 multipv 1 score mate - nodes 0 nps 0 hashfull 0 time 0 pv resign / bestmove resign
+  3e3c=mate(1) 2e3c+=mate(3) 2d3b+=cp(2830) 9h8g=cp(2365) 2d1b+=cp(2345) bestmove 3e3c
+PASS 192 mate in one remains playable
+PASS 193 fixed info depth 1 multipv 1 score mate - nodes 0 nps 0 hashfull 0 time 0 pv resign / bestmove resign
+[4/18] CORALIA_AVX2 test_review (+25.6s)
+PASS id author Natsumi Okishima, ChatGPT and Claude / NAGISA_V3.1 by nagisa / YaneuraOu
+PASS option name Threads type spin default 4 min 1 max 1024
+  N*2d=mate(7) 2h2b+=mate(7) G*2c=mate(21) P*2c=cp(35281) G*3b=cp(35281) bestmove N*2d
+PASS ply 186 seconds 28 groups 105
+1 mate 7 N*2d 1b1c N*2e 1c2c G*3c 2b3c 3e3c
+2 mate 7 2h2b+ 1b2b S*3c 2b1b G*2b 1b1c 3e2d
+3 mate 21 G*2c 2b2c 2h2c+ 1b2c P*2d 2c1b S*2c 1b2a N*3c 2a3a P*3b 6e3b 3c2a+ 3a4a 2c3b 4a5b B*6a 5b5c 3e4d 5c4d 6a4c+
+4 cp 35281 P*2c N*4f 3g4f P*3g 4f3g
+5 cp 35281 G*3b P*2e 3b2b 1b2b 2h2e P*2c S*3c 2b3a 2e2c+ G*2h 3g2h S*3g 2h3g
+  3e3c=mate(1) 2e3c+=mate(3) 2d3b+=cp(2815) 9h8g=cp(2357) 2d1b+=cp(2126) bestmove 3e3c
+PASS ply 192 seconds 0.5 groups 17
+1 mate 1 3e3c
+2 mate 3 2e3c+ 2c1c S*2b
+3 cp 2815 2d3b+ N*2f 2h2f 6e4g+ 3h4g S*5h 4h5h L*4d
+4 cp 2357 9h8g G*3d 8g6e S*2g 2h2g 7d6e
+5 cp 2126 2d1b+ 3c3d 3e4d S*2d 2e1c+ 2c3b 2h2d 3b4a 2d2b+ N*2f 3g2f
+before stop, 0.37 ms info depth 1 multipv 1 score mate - nodes 0 nps 0 hashfull 0 time 0 pv resign
+after stop bestmove resign
+  3e3c=mate(1) 2e3c+=mate(3) 2d3b+=cp(3311) 9h8g=cp(2574) 2d1b+=cp(2522) bestmove 3e3c
+PASS one move back
+[5/18] CORALIA_AVX2 test_continuity (+55.1s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'PvInterval': 0, 'MultiPV': 5}
+Complete principal variation, MultiPV 1
+  movetime 1000  950ms 5h3h cp 1343 -> mate 15
+  movetime 100 5h3h 79ms 2g3h mate -14 -> mate -14
+  movetime 100 5h3h 2g3h 80ms S*2g mate 13 -> mate 13
+  movetime 100 h3h 2g3h S*2g 80ms 3f4g mate -12 -> mate -12
+  movetime 100 g3h S*2g 3f4g 80ms 2g3h mate 11 -> mate 11
+  movetime 100 *2g 3f4g 2g3h 80ms 3i3h mate -10 -> mate -10
+  movetime 100 f4g 2g3h 3i3h 80ms P*4h mate 9 -> mate 9
+  movetime 100 g3h 3i3h P*4h 80ms 3h4h mate -8 -> mate -8
+  movetime 100 i3h P*4h 3h4h 80ms 5g4h mate 7 -> mate 7
+  movetime 100 *4h 3h4h 5g4h 80ms 4g4h mate -6 -> mate -6
+  movetime 100 h4h 5g4h 4g4h 80ms B*5g mate 5 -> mate 5
+  movetime 100 g4h 4g4h B*5g 80ms 4h3g mate -4 -> mate -4
+  movetime 100 g4h B*5g 4h3g 80ms R*2g mate 3 -> mate 3
+  movetime 100 *5g 4h3g R*2g 80ms 3g3h mate -2 -> mate -2
+  movetime 100 h3g R*2g 3g3h 81ms G*3i mate 1 -> mate 1
+PASS continuous handover 1 15 plies
+Complete principal variation, MultiPV 5
+  movetime 1000  950ms 5h3h cp 1343 -> mate 15
+  movetime 100 5h3h 79ms 2g3h mate -14 -> mate -14
+  movetime 100 5h3h 2g3h 82ms S*2g mate 13 -> mate 13
+  movetime 100 h3h 2g3h S*2g 80ms 3f4g mate -12 -> mate -12
+  movetime 100 g3h S*2g 3f4g 80ms 2g3h mate 11 -> mate 11
+  movetime 100 *2g 3f4g 2g3h 80ms 3i3h mate -10 -> mate -10
+  movetime 100 f4g 2g3h 3i3h 80ms P*4h mate 9 -> mate 9
+  movetime 100 g3h 3i3h P*4h 80ms 3h4h mate -8 -> mate -8
+  movetime 100 i3h P*4h 3h4h 80ms 5g4h mate 7 -> mate 7
+  movetime 100 *4h 3h4h 5g4h 80ms 4g4h mate -6 -> mate -6
+  movetime 100 h4h 5g4h 4g4h 83ms B*5g mate 5 -> mate 5
+  movetime 100 g4h 4g4h B*5g 80ms 4h3g mate -4 -> mate -4
+  movetime 100 g4h B*5g 4h3g 80ms R*2g mate 3 -> mate 3
+  movetime 100 *5g 4h3g R*2g 80ms 3g3h mate -2 -> mate -2
+  movetime 100 h3g R*2g 3g3h 79ms G*3i mate 1 -> mate 1
+PASS continuous handover 5 15 plies
+  movetime 600  570ms 2c1b cp -1636 -> mate -8
+  movetime 100 2c1c 80ms 3e2d mate 3 -> mate 3
+PASS branch from second candidate
+  movetime 1000  950ms 5h3h cp 1343 -> mate 15
+  infinite 5h3h 100ms 2g3h mate -14 -> mate -14
+PASS stop on defense
+  infinite searchmoves P*7d G*3h P*8g S*3h P*3f  252ms S*3h mate 1 -> mate 1
+PASS searchmoves, two regular threads, stop and mixed list
+  ponder movetime 200 searchmoves G*1b 2c1b  301ms 2c1b mate 1 -> mate 1
+PASS ponderhit
+  depth 4 searchmoves G*1b 2c1b  1ms 2c1b mate 1 -> mate 1
+PASS depth-limited mate ranking
+  depth 9 searchmoves 4b3c  1ms 4b3c cp 2563 -> cp 35552
+  depth 9 searchmoves 4b3c  1ms 4b3c cp 2563 -> mate 3
+  depth 9 searchmoves 4b3c  1ms 4b3c cp 2563 -> cp 35552
+PASS quiet win cp / stock mate / cp after switching
+  movetime 500  475ms resign cp -1636 -> mate -8
+PASS explicit resignation
+PASS no fictitious score when searchmoves only allows an omitted block
+[6/18] CORALIA_AVX2 test_blocks (+64.5s)
+PASS 20260920223003 ply=175 AddOn=False roots=4 bestmove=G*3f
+PASS 20260920223001 ply=99 AddOn=False roots=5 bestmove=B*5a
+PASS 20260920113003 ply=133 AddOn=False roots=1 bestmove=6b6a
+PASS 20261217233010 ply=29 AddOn=False roots=2 bestmove=N*6b
+PASS 20260920230006 ply=106 AddOn=False roots=6 bestmove=N*7g
+PASS 20260920213000 ply=158 AddOn=False roots=5 bestmove=N*7h
+PASS 20260920150000 ply=116 AddOn=False roots=4 bestmove=2i1h
+PASS 20260920203006 ply=232 AddOn=False isolated 8e8c+ 1i6d
+PASS 20260920203006 ply=232 AddOn=False isolated 8e8c 1i6d
+PASS 20260920203006 ply=232 AddOn=False roots=7 bestmove=R*8c
+PASS 20260920100005 ply=49 AddOn=False roots=5 bestmove=S*4b
+PASS 20261217053002 ply=89 AddOn=False roots=3 bestmove=7a8a
+PASS 20261217000003 ply=115 AddOn=False roots=4 bestmove=1b2b
+PASS 20260920213002 ply=118 AddOn=False roots=7 bestmove=P*5f
+PASS 20260920230005 ply=116 AddOn=False roots=2 bestmove=3i2h
+PASS 20261217213002 ply=105 AddOn=False roots=3 bestmove=G*7b
+PASS 20261217153009 ply=161 AddOn=False roots=6 bestmove=S*4c
+PASS minicon-NAGISA_V3_N150 ply=185 AddOn=False roots=22 bestmove=2c1b
+PASS ply=185 depth=11 limited roots AddOn=False bestmove=2c1b
+PASS 20260920223003 ply=175 AddOn=True roots=0 bestmove=resign
+PASS 20260920223001 ply=99 AddOn=True roots=2 bestmove=G*5a
+PASS 20260920113003 ply=133 AddOn=True roots=0 bestmove=resign
+PASS 20261217233010 ply=29 AddOn=True roots=1 bestmove=N*6b
+PASS 20260920230006 ply=106 AddOn=True roots=1 bestmove=5i6i
+PASS 20260920213000 ply=158 AddOn=True roots=3 bestmove=N*7h
+PASS 20260920150000 ply=116 AddOn=True roots=3 bestmove=2i1h
+PASS 20260920203006 ply=232 AddOn=True isolated 8e8c+ 1i6d
+PASS 20260920203006 ply=232 AddOn=True isolated 8e8c 1i6d
+PASS 20260920203006 ply=232 AddOn=True roots=6 bestmove=7c7d
+PASS 20260920100005 ply=49 AddOn=True roots=4 bestmove=S*4b
+PASS 20261217053002 ply=89 AddOn=True roots=1 bestmove=7a8a
+PASS 20261217000003 ply=115 AddOn=True roots=1 bestmove=1b2b
+PASS 20260920213002 ply=118 AddOn=True roots=7 bestmove=P*5f
+PASS 20260920230005 ply=116 AddOn=True roots=1 bestmove=3i2h
+PASS 20261217213002 ply=105 AddOn=True roots=2 bestmove=G*7b
+PASS 20261217153009 ply=161 AddOn=True roots=4 bestmove=S*4c
+PASS minicon-NAGISA_V3_N150 ply=185 AddOn=True roots=2 bestmove=2c1b
+PASS ply=185 depth=11 limited roots AddOn=True bestmove=2c1b
+PASS 16 positions and restricted depth-11 search, AddOn off and on
+[7/18] CORALIA_AVX2 test_economy (+71.2s)
+CORALIA N3 Edition 1.0β
+PASS bishop_1b 2c2b 2c1b | mate 1 | 2c1b > 2c2b | bestmove 2c1b
+PASS bishop_1b 2c1b 2c2b | mate 1 | 2c1b > 2c2b | bestmove 2c1b
+PASS bishop_2b 2c1b 2c2b | mate 1 | 2c2b > 2c1b | bestmove 2c2b
+PASS bishop_2b 2c2b 2c1b | mate 1 | 2c2b > 2c1b | bestmove 2c2b
+PASS take_lance 1a2a 1a1b | mate -2 | 1a1b G*2b > 1a2a G*2b | bestmove 1a1b
+PASS take_lance 1a1b 1a2a | mate -2 | 1a1b G*2b > 1a2a G*2b | bestmove 1a1b
+PASS take_lance unrestricted | mate -2 | 1a1b G*2b > 1a2a G*2b | bestmove 1a1b
+PASS force_gold 2a1a 2a3a | mate -2 | 2a3a G*3b > 2a1a L*1b | bestmove 2a3a
+PASS force_gold 2a3a 2a1a | mate -2 | 2a3a G*3b > 2a1a L*1b | bestmove 2a3a
+PASS force_gold unrestricted | mate -2 | 2a3a G*3b > 2a1a L*1b | bestmove 2a3a
+PASS 10 searches, 4 constructed positions
+[8/18] CORALIA_AVX2 test_repetition (+74.9s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'PvInterval': 0, 'MultiPV': 5}
+PASS checking occurrence 2 ['8c7c', '8c9c']
+PASS checking occurrence 3 ['8c7c', '8c9c']
+PASS checking occurrence 4 ['8c7c']
+PASS quiet occurrence 2 ['6c5c', '6c7c']
+PASS quiet occurrence 3 ['6c5c', '6c7c']
+PASS quiet occurrence 4 ['6c5c', '6c7c']
+[9/18] CORALIA_AVX2 test_short (+76.4s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'PvInterval': 0, 'MultiPV': 5}
+1 1 attack152   79.83 ms 5h3h  mate  15 | 1 PV
+1 1 defense153  79.79 ms 2g3h  mate -14 | 1 PV
+1 1 block185    79.84 ms 2c1b  mate  -8 | 1 PV
+1 1 game187-83  79.93 ms 2d2c  mate  17 | 1 PV
+1 1 game187-85  79.83 ms 3c2c  mate  15 | 1 PV
+1 2 attack152   79.54 ms 5h3h  mate  15 | 1 PV
+1 2 defense153  79.84 ms 2g3h  mate -14 | 1 PV
+1 2 block185    79.95 ms 2c1b  mate  -8 | 1 PV
+1 2 game187-83  79.90 ms 2d2c  mate  17 | 1 PV
+1 2 game187-85  79.80 ms 3c2c  mate  15 | 1 PV
+1 3 attack152   80.11 ms 5h3h  mate  15 | 1 PV
+1 3 defense153  79.83 ms 2g3h  mate -14 | 1 PV
+1 3 block185    79.78 ms 2c1b  mate  -8 | 1 PV
+1 3 game187-83  79.90 ms 2d2c  mate  17 | 1 PV
+1 3 game187-85  79.99 ms 3c2c  mate  15 | 1 PV
+5 1 attack152   80.04 ms 5h3h  mate  15 | 5 PV
+5 1 defense153  79.78 ms 2g3h  mate -14 | 5 PV
+5 1 block185    79.93 ms 2c1b  mate  -8 | 2 PV
+5 1 game187-83  79.98 ms 2d2c  mate  17 | 5 PV
+5 1 game187-85  79.85 ms 3c2c  mate  15 | 5 PV
+5 2 attack152   80.53 ms 5h3h  mate  15 | 5 PV
+5 2 defense153  79.74 ms 2g3h  mate -14 | 5 PV
+5 2 block185    79.98 ms 2c1b  mate  -8 | 2 PV
+5 2 game187-83  79.89 ms 2d2c  mate  17 | 5 PV
+5 2 game187-85  79.93 ms 3c2c  mate  15 | 5 PV
+5 3 attack152   79.74 ms 5h3h  mate  15 | 5 PV
+5 3 defense153  79.87 ms 2g3h  mate -14 | 5 PV
+5 3 block185    79.75 ms 2c1b  mate  -8 | 2 PV
+5 3 game187-83  79.98 ms 2d2c  mate  17 | 5 PV
+5 3 game187-85  79.88 ms 3c2c  mate  15 | 5 PV
+PASS 30 movetime 100 searches
+[10/18] CORALIA_AVX2 test_infinite_blocks (+80.3s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 4, 'USI_Hash': 64, 'BookFile': 'no_book', 'USI_OwnBook': 'false', 'PvInterval': 50}
+fallback stages ['pre', 'resume', 'post'] excluded ['G*4g', 'P*4g'] final ['P*5g', '6g7h', 'G*5g', '6g7f', '6g6f', '6g5h', '6g5f'] best P*5g stop_ms 0.26
+restricted stages ['pre', 'resume', 'post'] excluded ['G*4g', 'P*4g'] final ['P*5g'] best P*5g stop_ms 2.13
+only_hidden stages ['pre', 'resume', 'post'] excluded ['G*4g', 'P*4g'] final ['resign'] best resign stop_ms 2.3
+stop stages ['pre', 'resume'] excluded [] final ['5i6i', '5i4h', '5i6h', 'P*5h', '5i4i', 'P*5d', 'P*5e', 'P*5b', 'P*5c', 'P*5f'] best 5i6i stop_ms 7.24
+block185 stages ['pre'] excluded ['G*2d', 'G*2e', 'G*2f', 'G*2g', 'L*2d', 'L*2e', 'L*2f', 'L*2g', 'N*2d', 'N*2e', 'N*2f', 'N*2g', 'P*2d', 'P*2e', 'P*2f', 'P*2g', 'S*2d', 'S*2e', 'S*2f', 'S*2g'] final ['2c1b', '2c1c'] best 2c1b stop_ms 0.25
+PASS infinite: fallback, searchmoves, cancellation and block185
+[11/18] CORALIA_AVX2 test_confirmed_blocks (+82.5s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 4, 'MultiPV': 5, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'PvInterval': 50}
+time100-1: 82.61 ms, excluded=20, nodes=197682, PV=['2c1b', '2c1c'], best=2c1b
+time100-2: 82.05 ms, excluded=20, nodes=199109, PV=['2c1b', '2c1c'], best=2c1b
+time100-3: 83.75 ms, excluded=20, nodes=207770, PV=['2c1b', '2c1c'], best=2c1b
+time500: 477.53 ms, excluded=20, nodes=1867625, PV=['2c1b', '2c1c'], best=2c1b
+nodes15000: 6.69 ms, excluded=2, nodes=15000, PV=['P*2g', '2c1b', 'N*2g', 'L*2g', '2c1c'], best=P*2g
+nodes200000: 69.65 ms, excluded=20, nodes=200000, PV=['2c1b', '2c1c'], best=2c1b
+infinite-stop: 53.79 ms, excluded=1, nodes=104065, PV=['P*5g', 'G*4g'], best=P*5g
+PASS confirmed exclusions: movetime, nodes, infinite/stop, final PV and bestmove
+[12/18] CORALIA_AVX2 test_depth_settle (+85.4s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 4, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'ResignValue': 99999}
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+  6f6g=mate(-4) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+PASS depth 18 with Threads=4, MultiPV 5/1/3/5/2/4, history, SFEN, PVs and bestmove
+[13/18] CORALIA_AVX2 test_usi034 (+87.1s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 4, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'MultiPV': 5}
+go depth 7             0.7 ms  bestmove win
+go mate 100            0.6 ms  checkmate nomate
+go depth 7             0.4 ms  bestmove win
+go mate 100            2.8 ms  checkmate nomate
+go depth 7             0.5 ms  bestmove win
+go mate 100            1.6 ms  checkmate G*8i
+PASS 1-2 declaration and genuine mate on a declarable board
+go mate 100            1.6 ms  checkmate R*6h
+go mate 100            0.6 ms  checkmate 5h3h+
+go mate infinite       1.7 ms  checkmate 4f3h+ 2g3h 4h3h+
+PASS 3 real 1-ply and 3-ply mates
+go mate 100            0.5 ms  checkmate nomate
+go mate infinite       0.4 ms  checkmate nomate
+go mate 0              0.7 ms  checkmate timeout
+go mate 25            25.6 ms  checkmate timeout
+go mate infinite      11.5 ms  checkmate timeout
+go mate 100            0.6 ms  checkmate 5h3h+
+PASS 4 timeout, stop and subsequent search
+go depth 7             0.3 ms  bestmove resign
+go depth 7             0.5 ms  bestmove resign
+PASS 6 no legal moves with and without check
+go depth 7             0.4 ms  bestmove win
+go mate 100          100.5 ms  bestmove 4f3h+
+go depth 7             0.3 ms  bestmove win
+go mate 100            0.4 ms  checkmate 5h3h+
+PASS stock declaration and go mate, then CORALIA re-enabled
+go movetime 50 searchmoves win     0.4 ms  bestmove win
+go movetime 50 searchmoves G*8i    38.2 ms  bestmove G*8i
+PASS MultiPV=1 with four threads, restricted declaration and restricted mate
+[14/18] CORALIA_AVX2 test_defense034 (+92.9s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'ResignValue': 99999}
+  6f6g=mate(-4) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+  6f6g=mate(-4) 6f7f=mate(-4) 6f6e=mate(-2) 6f5e=mate(-2) bestmove 6f6g
+PASS history and SFEN: same ranking, PV and bestmove, MultiPV 1..5
+  6f5e=mate(-2) bestmove 6f5e
+PASS defense incomplete proof and escapable position
+[15/18] CORALIA_AVX2 test_resign034 (+95.0s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'ResignValue': 99999}
+  resign=cp(-35551) 6f8h=cp(-35551) 3i2h=cp(-35551) 3c3d=cp(-35551) 5e6c+=cp(-35551) bestmove resign
+  resign=cp(-35551) 6f8h=cp(-35551) 3i2h=cp(-35551) 3c3d=cp(-35551) 5e6c+=cp(-35551) bestmove resign
+  resign=cp(-35551) bestmove resign
+  resign=cp(-35551) 6f8h=cp(-35551) 3i2h=cp(-35551) 3c3d=cp(-35551) 5e6c+=cp(-35551) bestmove resign
+  resign=cp(-35551) 6f8h=cp(-35551) 3i2h=cp(-35551) 3c3d=cp(-35551) 5e6c+=cp(-35551) bestmove resign
+  resign=cp(-35551) bestmove resign
+  resign=cp(-35551) 6f8h=cp(-35551) 3i2h=cp(-35551) bestmove resign
+  resign=cp(-35551) 6f8h=cp(-35551) 3i2h=cp(-35551) 3c3d=cp(-35551) 5e6c+=cp(-35551) bestmove resign
+PASS PV1=resign, stable PV2..5, complete history, SFEN, 1 and 4 threads, warm, stop
+  no resignation bestmove 1e1d
+  resign=cp(-35551) 6f8h=cp(-35551) 3i2h=cp(-35551) 3c3d=cp(-35551) 5e6c+=cp(-35551) bestmove resign
+  no resignation bestmove P*8f ponder 8e9f
+  no resignation bestmove 6f8h
+  no resignation bestmove P*9b ponder 9a9b
+  no resignation bestmove P*3b
+  no resignation bestmove 2g3h ponder 4h3h+
+PASS no forced resignation with go nodes 1, add-on off, restricted search, real defense or check
+[16/18] CORALIA_AVX2 test_035 (+99.5s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'ResignValue': 99999, 'PvInterval': 0, 'USI_OwnBook': 'false', 'BookFile': 'no_book'}
+Testing tie
+  S*1g=cp(-35553) B*1g=cp(-35553) bestmove S*1g
+  S*1g=cp(-35553) B*1g=cp(-35553) bestmove S*1g
+  S*1g=cp(-35553) B*1g=cp(-35553) bestmove S*1g
+  B*1g=cp(-35553) bestmove B*1g
+  P*1a=cp(-35553) P*1c=cp(-35553) P*2d=cp(-35553) bestmove P*1a
+  P*1a=cp(-35553) P*1c=cp(-35553) P*2d=cp(-35553) bestmove P*1a
+PASS tie: silver before bishop, restricted roots and square order
+Testing shorten
+  P*3g=mate(-14) bestmove P*3g
+  3c3g=mate(-12) bestmove 3c3g
+  depth 16 at ply 117: Entry(rank=1, unit='mate', score=-14, line=['P*3g', '4e3g+', '3c3g', 'N*3f', '4h3h', 'G*2h', '3g2h', '3f2h+', '3h2h', 'G*3g', '2h2i', 'S*2h', '2i1h', 'R*1g']), first mate at ply 119: Entry(rank=1, unit='mate', score=-12, line=['3c3g', 'N*3f', '4h3h', 'G*2h', '3g2h', '3f2h+', '3h2h', 'G*3g', '2h2i', 'S*2h', '2i1h', 'R*1g'])
+  P*3g=mate(-14) bestmove P*3g
+  3c3g=mate(-12) bestmove 3c3g
+  2g2f=cp(70) bestmove 2g2f
+PASS shorten: -14 to -12, stop, proof transfer and unrelated position
+Testing pv
+  2f2g+=cp(-35537) bestmove 2f2g+
+  S*1g=cp(-35553) bestmove S*1g
+PASS pv: 2f2g+ 3f2g S*1g 3h3i, same defense when advanced
+[17/18] CORALIA_AVX2 test_alpha6 (+105.7s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'ResignValue': 99999, 'PvInterval': 0}
+  3h6e=cp(-35542) 9d9g+=cp(-35544) 3h3g=cp(-35544) 3h4h=cp(-35544) 9d9f=cp(-35544) bestmove 3h6e
+PASS G3/212: 11 vs 9, promoted lance only, five distinct rows, bestmove consistent
+  S*7a=cp(-35551) bestmove S*7a
+1000 ms recognized no helper handoff
+  S*7a=cp(-35551) bestmove S*7a
+3000 ms recognized no helper handoff
+PASS 4 threads, unrestricted, recognized loss uses defensive ranking
+[18/18] CORALIA_AVX2 test_only_blocks (+111.0s)
+id name CORALIA N3 Edition 1.0β
+option name CORALIA_AddOn type check default true
+settings {'CORALIA_AddOn': 'true', 'Threads': 4, 'USI_Hash': 64, 'USI_OwnBook': 'false', 'BookFile': 'no_book', 'USI_Ponder': 'false', 'ResignValue': 99999, 'MaxMovesToDraw': 320, 'NetworkDelay': 0, 'NetworkDelay2': 0}
+PASS N20/141 MultiPV 1 go movetime 250
+PASS N20/141 MultiPV 5 go movetime 5000
+PASS N20/141 MultiPV 5 go infinite
+PASS R2/158 MultiPV 1 go movetime 250
+PASS R2/158 MultiPV 5 go movetime 5000
+PASS R2/158 MultiPV 5 go infinite
+PASS R2/160 MultiPV 1 go movetime 250
+PASS R2/160 MultiPV 5 go movetime 5000
+PASS R2/160 MultiPV 5 go infinite
+  resign=cp(-35553) 7c8d=cp(-35553) 1d1e=cp(-35553) 5c5d=cp(-35553) 7c6b=cp(-35553) bestmove resign
+  2c1b=mate(-8) bestmove 2c1b
+PASS checkmate, hisshi and two searchmoves controls
+PASS CORALIA_AVX2 fixed-depth comparison and 17 regression suites (114.7s)
