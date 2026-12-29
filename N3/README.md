@@ -1,6 +1,6 @@
 # CORALIA N3 Edition 1.0β
 
-nagisa 氏の **NAGISA_V3**（V3.1）をベースに、棋譜の検討をより快適に行えるようにした、本将棋の USI エンジンです。Rijin 1.0 をベースにした R1 Edition もあります。
+nagisa 氏の **NAGISA_V3**（V3.1）をベースに、棋譜の検討をより快適に行えるようにした、将棋の USI エンジンです。Rijin 1.0 をベースにした R1 Edition もあります。
 
 ## 特長
 
@@ -42,7 +42,7 @@ CORALIA は、思い出王手を機械的に消すのではなく、この考え
 
 1. このリポジトリの Releases から `CORALIA_N3_1.0-beta_Windows.zip` をダウンロードします。
 2. ZIP 全体を新しいフォルダーに展開します。
-3. 展開したフォルダーの **CORALIA.exe** を将棋ソフトに登録します。
+3. ShogiGUI や ShogiHome など、USI に対応した将棋ソフトに、展開したフォルダーの **CORALIA.exe** を登録します。
 
 これだけで使えます。必要なファイルは、評価関数も含めてすべて ZIP に入っています。
 
