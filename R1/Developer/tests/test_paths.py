@@ -17,7 +17,7 @@ START = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1"
 
 def check_paths(binary):
     with tempfile.TemporaryDirectory(prefix="coralia-paths-") as tmp:
-        root = Path(tmp) / "将棋 検討" / "CORALIA R1 Edition 1.0β"
+        root = Path(tmp) / "将棋 検討" / "CORALIA R1 Edition 1.0β2"
         foreign = Path(tmp) / "将棋 GUI"
         for folder in (root / "engine", root / "book", root / "eval", foreign):
             folder.mkdir(parents=True)

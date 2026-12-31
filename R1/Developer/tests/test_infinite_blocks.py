@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0
-"""CORALIA R1 Edition 1.0β. Initial screening, independent recheck and USI stop."""
+"""CORALIA R1 Edition 1.0β2. Require forced mate before screening, and verify USI stop."""
 import queue
 import re
 import sys
@@ -37,7 +37,7 @@ def run(e, name, board, horizon, moves="", width=10):
             phases.append(mt[1])
             pending = mt[3].split()
         if name=="stop":
-            if "BLOCKSTART post " in s: break
+            if s.startswith("info string CORALIA root mate unconfirmed"): break
         elif pending==[]:
             if name in ("fallback","restricted","only_hidden"): break
             row=parse(s)
@@ -54,7 +54,12 @@ def run(e, name, board, horizon, moves="", width=10):
     delay=(time.monotonic()-sent)*1000
     final=[]
     confirmed=set()
+    verified=False
     for s in lines:
+        if s.startswith("info string CORALIA root mate verified"):
+            verified=True
+        if s.startswith(("info string BLOCKSTART ", "info string BLOCKTEST ", "info string CORALIA blocks ply ")):
+            check(verified, f"{name} classification before checked-root proof: {s}")
         mt=TRACE.search(s)
         if mt: confirmed.update(mt[2].split())
         mt=re.search(r"CORALIA blocks ply \d+ hidden \[([^\]]+)\]",s)
@@ -68,12 +73,15 @@ def run(e, name, board, horizon, moves="", width=10):
     pv=[r.line[0] for r in final]
     print(name, "stages", phases, "excluded", sorted(confirmed),
           "final", pv, "best",best,"stop_ms",round(delay,2),flush=True)
-    check(phases and phases[0]=="pre",name+" missing initial check")
+    if name!="stop":
+        check(verified and phases and all(stage in ("pre","resume","post") for stage in phases),
+              f"{name} missing verified root or wrong stages: {phases}")
     check(best not in confirmed, name+" excluded bestmove")
     if name=="stop":
-        check("resume" in phases and any("BLOCKSTART post " in s and "us -1" in s for s in lines),
-              "Interrupted proof failed to start unbounded recheck")
-        check(best!="resign" and not confirmed, "Premature exclusion")
+        check(any(s.startswith("info string CORALIA root mate unconfirmed") for s in lines),
+              "FLIGHT needs an unconfirmed root")
+        check(not verified and not phases and not confirmed, "FLIGHT ran block classification")
+        check(best!="resign" and pv and best==pv[0], "FLIGHT lost a legal reply")
     elif name=="block185":
         check(len(confirmed)==20 and pv==["2c1b","2c1c"] and pv[0]==best, "block185 "+str(pv))
         check([(r.unit,r.score) for r in final]==[("mate",-8),("mate",-4)], "block185 scores")

@@ -269,7 +269,7 @@ std::string engine_info(const std::string& engine_name,
 	else
 	{
 		// [CORALIA 変更] 名前ファイルのない場合も版、土台、作者を通知。
-        engine_name_ = "CORALIA N3 Edition 1.0β";
+        engine_name_ = "CORALIA N3 Edition 1.0β2";
         engine_author_ = "Natsumi Okishima, ChatGPT and Claude / NAGISA_V3.1 by nagisa / YaneuraOu";
 	}
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0
-r"""CORALIA R1 Edition 1.0β の CORALIA.exe と４種類の CPU 用エンジンをフル LTO と拡張 PGO でビルドする（Windows x64）。
+r"""CORALIA R1 Edition 1.0β2 の CORALIA.exe と４種類の CPU 用エンジンをフル LTO と拡張 PGO でビルドする（Windows x64）。
 
-使い方（CORALIA_R1_1.0-beta のフォルダーで実行する）
+使い方（CORALIA_R1_1.0-beta2 のフォルダーで実行する）
     python Developer\build_pgo.py
 
 GUI に登録するのは CORALIA.exe だけ。CORALIA.exe が CPU を調べ、engine フォルダーの

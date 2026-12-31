@@ -1,26 +1,20 @@
-# CORALIA N3 Edition 1.0β の検証記録
+# CORALIA N3 Edition 1.0β2 の検証記録
 
-2026年12月30日。1.0β は、開発版 1.0α9 のエンジンをそのまま公開版にしたものです。ここでは、1.0α9 と動作が同じことと、公開用に整えた一式からビルドできることを確かめました。
+2027年1月1日。1.0β2 は、公開版 1.0β の不具合を直した版です。変更点は [変更履歴](../CHANGELOG.md)、ビルドの手順は [BUILD.md](BUILD.md) にまとめています。
 
-## 1.0α9 との比較
+## ソースの照合
 
-- エンジンのソースの違いは、`misc.cpp` の版名１行だけです。`NAGISA_V3.1` のソースに同梱の差分を適用すると、`Developer/source` と同じ内容になります。
-- 1.0α9 と 1.0β を、同じコンパイラと設定で Linux x86-64 の AVX2 用にビルドしました（Clang 18.1.3、normal、LTO と PGO なし）。55個のオブジェクトファイルのうち、版名を含む `misc.o` を除く54個がバイト単位で一致しました。
-- 評価データは 1.0α9 と NAGISA_V3.1 の配布物のどちらとも一致しました。
+NAGISA_V3.1 の原版に [同梱の差分](NAGISA-to-CORALIA.patch) を適用し、`Developer/source` の 222 ファイルと一致することを確認しました。
 
 ## Linux x86-64 で実施した試験
 
-上記の 1.0β の AVX2 版で実行しました。
+AVX2 版（g++ 13.3.0、normal、LTO と PGO なし）で実行しました。実行ファイルの SHA-256 は `5596f71ceba091b043f5b84ec4ff9fbccc51ecfac2ff39930e478a0c65131d01` です。
 
-- [標準試験](results/linux/beta/run_all.txt)（固定深さ比較と17本の回帰試験）に合格しました。100ミリ秒の詰みの試験も再試行なしで合格しました。固定深さ比較は同梱の NAGISA_V3.1 の基準記録との照合で、12局面の指し手、評価値、ノード数、読み筋が一致しました。cshogi による読み筋の再生は省きました。
-- [日本語と空白を含むパスの試験](results/linux/beta/paths.txt)に合格しました。
+- [標準試験](results/linux/beta2/run_all.txt)（固定深さ比較と18本の回帰試験）に合格しました。固定深さ比較は、同梱の NAGISA_V3.1 の基準記録との照合です。cshogi による読み筋の再生は省きました。
+- [日本語と空白を含むパスの試験](results/linux/beta2/test_paths.txt)に合格しました。
+- [詰み手順の短縮の試験](results/linux/beta2/test_shorten.txt)に合格しました。
 
-## Windows x64 向けのビルド（Linux 上でのクロスビルド）
-
-LLVM-MinGW 20261202（Clang 23.1.7、msvcrt）で、build_pgo.py のコンパイルと配布の処理を呼び出しました。Windows の build_pgo.py が使う 20261215（UCRT）とは別の版です。
-
-- LTO を適用した計測版の AVX2、PGO と LTO を適用しない SSE4.2、AVX2、AVX-VNNI、AVX-512＋VNNI の４種類、`CORALIA.exe` のコンパイルとリンクが完了しました。
-- できた実行ファイルを使い、ユーザー向けとソースコードの２つの ZIP の作成と、全ファイルの SHA-256 の照合が完了しました。
+1.0β の試験の記録は `results/linux/beta/` にあります。
 
 ## Windows でのビルド
 

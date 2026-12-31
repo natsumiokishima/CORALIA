@@ -249,7 +249,7 @@ std::string engine_info(const std::string& engine_name,
 	else
 	{
 		// [CORALIA 変更] 名前ファイルを開けない場合も、版と作者を含む CORALIA の識別情報を返す。
-		engine_name_ = "CORALIA R1 Edition 1.0β";
+		engine_name_ = "CORALIA R1 Edition 1.0β2";
         engine_author_ = "Natsumi Okishima, ChatGPT and Claude / Rijin 1.0 by Kabutooki and Claude Code / YaneuraOu";
 	}
 

@@ -1,0 +1,25 @@
+{
+  "source": "CORALIA_1.0beta_Evidence.zip",
+  "sha256": "e31d0a749bec3ccfde188db3459dfbfe88667e68993739f77b0b37c4ec542c8c",
+  "members": {
+    "strength/pv.csv": "b141ff555ff08db76a46ca78b960f51a600663275138d1383a6727f14c87001b",
+    "R1_match.jsonl": "599814a13dcda3bbffd5c714d026a74e1c262b2fd7702646e7a731b12f057ccf",
+    "R1_orig.jsonl": "c13415e73d332f2c7e2bf15cd9de26837ca38676cd7075d0dec688a810f82358",
+    "R1test.json": "3da9fac076afd370b74d18ad80a5e28bbeb12706d56d2e177269f8daa90947f5",
+    "N3_match.jsonl": "f6f56329d5c285b69884bf9321c0841f98138fa0d512cc192ec9945f4db0fd12",
+    "N3_orig.jsonl": "6bd74e7168523d2d28e2d96a6ba80d8756c9053ad94fc77e050716d789ee447e",
+    "N3test.json": "3da9fac076afd370b74d18ad80a5e28bbeb12706d56d2e177269f8daa90947f5"
+  },
+  "R1": {
+    "sha256": "39d6aeef68ab91e042051df562c84068051ed19c6e2c514598f340a214532f81",
+    "blocks": 64,
+    "opening": 60,
+    "pass_all": true
+  },
+  "N3": {
+    "sha256": "2a5bf6ac1673b813c223bbf93e7abda00869df3125f500fd957e57b29b3984d7",
+    "blocks": 61,
+    "opening": 60,
+    "pass_all": true
+  }
+}

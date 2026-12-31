@@ -8,6 +8,8 @@
 #include "../movegen.h"
 #include "../position.h"
 #include <algorithm>
+#include <array>
+#include <set>
 #include <functional>
 #include <map>
 #include <tuple>
@@ -299,6 +301,13 @@ class Proof {
         return false;
     }
 
+    // [CORALIA 1.0β2] 詰み上がりの連続合。攻方は合駒を取る一手だけを指すので、
+    // この区間では攻方の持駒が一枚ずつ増え、同一局面には戻らない。
+    // 同じ判定内で同じ盤面・持駒・手番・手数の証明だけを再利用する。
+    using EndKey=std::tuple<std::array<Piece,81>,Hand,Hand,Color,int>;
+    std::set<EndKey> terminalWins;
+    bool terminalRoot=false;
+
     // Universal defender node after a check. A real block costs two plies
     // including the next attacker move. A null pair must stay within the
     // *local* N, which may be strictly less than the caller's allowance.
@@ -315,6 +324,26 @@ class Proof {
         Mark mark(count[bucket(p.state())]);
         MoveList<LEGAL_ALL> replies(p);
         if (!replies.size()) return true;
+        if (!limit) {
+            for (Move m : replies) if (!block(p,m)) return false;
+            // N=0 では攻方に駒を打つ手番がなく、取得駒の利用もない。
+            EndKey key;
+            if (terminalRoot && reuse) {
+                auto& board=std::get<0>(key);
+                for (int i=0;i<81;++i) board[i]=p.piece_on(Square(i));
+                std::get<1>(key)=p.hand_of(BLACK);
+                std::get<2>(key)=p.hand_of(WHITE);
+                std::get<3>(key)=p.side_to_move();
+                std::get<4>(key)=ply;
+                if (terminalWins.count(key)) return true;
+            }
+            for (Move m : replies) {
+                Step answer(p,m);
+                if (!neutralized(p,m.to_sq(),0,ply+1)) return false;
+            }
+            if (terminalRoot && reuse && !interrupted) terminalWins.insert(key);
+            return !interrupted;
+        }
         bool hasBlocks = std::any_of(replies.begin(), replies.end(),
                                      [&](Move m) { return block(p, m); });
         if (!hasBlocks) {
@@ -354,9 +383,24 @@ public:
                    int cap = 0, u64 hintNodes = 0, bool fast = false)
         : budget(b), solver(dfpn), quickFlight(fast || dfpn), nonBlockCap(cap), hintCap(hintNodes), unit(b.left) {}
 
+    // [CORALIA 1.0β2] 詰み上がり専用。合駒以外が一手でもあれば対象外。
+    // 全合駒に対し、同じ升で取る王手だけで詰むときに限って成立する。
+    // 逃げ・取り・有効合・打ち切りのどれか一つでもあれば一手も除かない。
+    bool terminal(Position& p,const MoveList<LEGAL_ALL>& replies) {
+        if (!p.in_check() || !replies.size() || repeat(p)) return false;
+        for (Move m : replies) if (!block(p,m)) return false;
+        auto at=p.state();
+        for (int i=0; i<p.state()->pliesFromNull && at->previous; ++i) {
+            at=at->previous;
+            ++count[bucket(at)];
+        }
+        terminalRoot=true;
+        return covered(p,0,0);
+    }
+
     // [CORALIA 1.0-alpha2] 基準の確定に至らなければ全合駒、個別の中断なら
     // その手と未検証の手を pending に残す。中断は無駄合・有効の根拠に使わない。
-    Path find(Position& p, Path* pending = nullptr, const Path* priority = nullptr,
+    Path findAfterMate(Position& p, Path* pending = nullptr, const Path* priority = nullptr,
               const std::function<void(Move)>& onHidden = {}) {
         Path result;
         if (!p.in_check()) { if (pending) pending->clear(); return result; }
@@ -402,7 +446,7 @@ public:
 };
 } // namespace Interposition
 
-inline std::vector<Move> useless(Position& p, Budget& budget) {
-    return Interposition::Proof(budget).find(p);
+inline std::vector<Move> uselessAfterMate(Position& p, Budget& budget) {
+    return Interposition::Proof(budget).findAfterMate(p);
 }
 } // namespace YaneuraOu::Island

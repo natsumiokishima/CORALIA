@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0
-"""CORALIA N3 Edition 1.0β. Time the mate-in-15 on ply 139 from its full history.
+"""CORALIA N3 Edition 1.0β2. Time the mate-in-15 on ply 139 from its full history.
 
 python Developer/tests/test_shorten.py CORALIA.exe --runs 5 --csv results.csv
 python Developer/tests/test_shorten.py CORALIA.exe --threads 1 --stop-on-mate

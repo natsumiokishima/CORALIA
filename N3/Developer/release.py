@@ -10,9 +10,9 @@ import shutil
 import tempfile
 import zipfile
 
-VERSION = "1.0β"
+VERSION = "1.0β2"
 PRODUCT = "CORALIA N3 Edition"
-FOLDER = "CORALIA_N3_1.0-beta"
+FOLDER = "CORALIA_N3_1.0-beta2"
 CPUS = ("SSE42", "AVX2", "AVXVNNI", "AVX512VNNI")
 ZIP = FOLDER + "_Windows.zip"          # for users
 SOURCE_ZIP = FOLDER + "_Source.zip"    # same content as the Git repository

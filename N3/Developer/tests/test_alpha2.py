@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0
-"""CORALIA N3 Edition 1.0β. Replay the affected games from the initial position.
+"""CORALIA N3 Edition 1.0β2. Replay the affected games from the initial position.
 
 python Developer/tests/test_alpha2.py CORALIA.exe --logs alpha2-logs
 Use --infinite for a separate stop/last PV check. --ms is per position.

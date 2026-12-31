@@ -1,4 +1,4 @@
-# CORALIA 1.0β
+# CORALIA 1.0β2
 
 棋譜の検討をより快適に行えるようにした、将棋の USI エンジンです。ShogiGUI や ShogiHome など、USI に対応した将棋ソフトに登録して使います。
 
@@ -8,8 +8,8 @@
 
 | | ベースにしたエンジン | ダウンロードする ZIP | 詳しい説明 |
 |---|---|---|---|
-| **R1 Edition** | かぶとぅーき氏の **Rijin 1.0** | `CORALIA_R1_1.0-beta_Windows.zip` | [R1 の README](R1/README.md) |
-| **N3 Edition** | nagisa 氏の **NAGISA_V3**（V3.1） | `CORALIA_N3_1.0-beta_Windows.zip` | [N3 の README](N3/README.md) |
+| **R1 Edition** | かぶとぅーき氏の **Rijin 1.0** | `CORALIA_R1_1.0-beta2_Windows.zip` | [R1 の README](R1/README.md) |
+| **N3 Edition** | nagisa 氏の **NAGISA_V3**（V3.1） | `CORALIA_N3_1.0-beta2_Windows.zip` | [N3 の README](N3/README.md) |
 
 次の特長は、どちらの Edition も同じです。
 
@@ -22,6 +22,8 @@
 ### 2. 無駄合をしません
 
 無駄合が候補手や読み筋に現れると、本来知りたい手順が画面に現れません。そのイライラを解消しました。
+
+連続王手で詰むことを確認した局面で、柿木方式により無駄合と判定した手を候補手や詰み手順から除きます。詰みが未確認の間は、合駒の先も通常の読み筋を表示します。
 
 ### 3. 思い出王手をしません
 
@@ -61,7 +63,7 @@ Windows 10／11 x64 と、SSE4.2 に対応した CPU で動作します。
 
 ## 由来とライセンス
 
-CORALIA の作者は Natsumi Okishima, ChatGPT and Claude です。元の Rijin 1.0 の作者は Kabutooki and Claude Code、元の [NAGISA_V3.1](https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v3.1) の作者は nagisa 氏で、どちらもやねうら王の派生版です。本版は CORALIA プロジェクトによる改変版です（改変日 2026年12月30日）。
+CORALIA の作者は Natsumi Okishima, ChatGPT and Claude です。元の Rijin 1.0 の作者は Kabutooki and Claude Code、元の [NAGISA_V3.1](https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v3.1) の作者は nagisa 氏で、どちらもやねうら王の派生版です。本版は CORALIA プロジェクトによる改変版です（改変日 2027年1月1日）。
 
 | 対象 | ライセンス |
 |---|---|
@@ -74,5 +76,5 @@ R1 の評価関数の表示　**「Rijin 1.0 の評価関数 (CC BY 4.0)」**
 - 同梱物の権利者とライセンスの一覧　[R1](R1/THIRD_PARTY_NOTICES.md) ／ [N3](N3/THIRD_PARTY_NOTICES.md)
 - 元のエンジンの原文　[Rijin 1.0](R1/notices/Rijin-1.0/) ／ [NAGISA_V3.1](N3/notices/NAGISA_V3.1/)
 - 変更履歴　[R1](R1/CHANGELOG.md) ／ [N3](N3/CHANGELOG.md)
-- ソースコードは、このリポジトリの [R1](R1/) と [N3](N3/) のフォルダーにあります。Release の `CORALIA_R1_1.0-beta_Source.zip` と `CORALIA_N3_1.0-beta_Source.zip` にも、同じソースコードが入っています。
+- ソースコードは、このリポジトリの [R1](R1/) と [N3](N3/) のフォルダーにあります。Release の `CORALIA_R1_1.0-beta2_Source.zip` と `CORALIA_N3_1.0-beta2_Source.zip` にも、同じソースコードが入っています。
 - CORALIA の不具合やご質問は、Rijin や NAGISA の作者ではなく、このリポジトリの Issues へお寄せください。

@@ -1,4 +1,4 @@
-# CORALIA N3 Edition 1.0β の同梱物とライセンス
+# CORALIA N3 Edition 1.0β2 の同梱物とライセンス
 
 CORALIA は、公開されているエンジンと評価データを利用して作られています。作者の皆様に感謝します。全体は [GNU GPL v3](LICENSE) で提供し、別のライセンスが適用されるものは以下に示します。
 
@@ -16,7 +16,7 @@ CORALIA は、公開されているエンジンと評価データを利用して
 | `source/misc.cpp` の MurmurHash64A に基づくハッシュ | Austin Appleby | パブリックドメイン | ファイル内の表示 |
 | `source/incbin` | Dale Weiler | Unlicense | `source/incbin/UNLICENSE.txt` |
 
-表の `ORIGIN.md`、`source`、`tools` は、ソースコードの ZIP（`CORALIA_N3_1.0-beta_Source.zip`）の `Developer` の中にあります。
+表の `ORIGIN.md`、`source`、`tools` は、ソースコードの ZIP（`CORALIA_N3_1.0-beta2_Source.zip`）の `Developer` の中にあります。
 
 ## 評価データ
 

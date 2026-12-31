@@ -1704,6 +1704,21 @@ void Search::YaneuraOuWorker::start_searching() {
         {
             probeResult.bestmove  = declaration;
             probeResult.bestscore = coraliaEnabled ? VALUE_MAX_EVAL : mate_in(1);
+            // [CORALIA 1.0β2] 無制限検討中の宣言勝ち・トライ。確定した評価だけを
+            // stop 待ちに入る前に通知し、bestmove は従来どおり停止後に返す。
+            if (coraliaEnabled && limits.infinite && !main_manager()->ponder)
+            {
+                InfoFull info{};
+                info.depth    = 0;
+                info.multiPV  = 1;
+                info.score    = probeResult.bestscore;
+                info.timeMs   = std::max(TimePoint(1), mainManager.tm.elapsed_time());
+                info.hashfull = tt.hashfull();
+                const std::string pv = declaration.to_usi_string();
+                info.pv = pv;
+                mainManager.updates.onUpdateFull(info);
+                uciPvSent = true;
+            }
             goto SKIP_SEARCH;
         }
     }
@@ -2799,8 +2814,12 @@ bool Search::YaneuraOuWorker::iterative_deepening() {
                 break;
 
             // 詰まされる形についても同様。こちらはmateの2.5倍以上、iterationを回したなら探索を打ち切る。
+            // [CORALIA 1.0β2] 玉方で合駒の確認中は主探索の早期終了だけを抑える。
+            // 通常の時間制御と外部 stop は有効。合駒のリスト自体は専用側だけが扱う。
             if (!limits.mate && bestValue <= VALUE_MATED_IN_MAX_PLY
-                && (bestValue - (-VALUE_MATE) + 2) * 5 / 2 < (Value) (rootDepth))
+                && (bestValue - (-VALUE_MATE) + 2) * 5 / 2 < (Value) (rootDepth)
+                && !(coraliaEnabled && mainThread && Island::active
+                     && Island::active->rootPending && !Island::active->proved))
                 break;
         }
 #endif

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0
-"""Run the clean CORALIA R1 Edition 1.0β build as a USI process (Python 3.8+).
+"""Run the clean CORALIA R1 Edition 1.0β2 build as a USI process (Python 3.8+).
 
 python verify.py /path/to/CORALIA.exe [--logs logs]
 No game library, engine installation changes or network connection required.
@@ -31,7 +31,7 @@ ECONOMY = "7lk/9/7+PP/8r/9/9/9/9/K8 b G 1"
 GAME187 = "l6nl/4g1g1k/1r3s+Ppp/4p2+S1/p1P2N2B/PP1GP4/3PsP2P/2G4+p1/LN1K4L b BN3Prs2p 83"
 SETTINGS = {"Threads": 1, "USI_Hash": 64, "USI_OwnBook": "false", "BookFile": "no_book",
             "PvInterval": 0, "MultiPV": 5}
-ENGINE_ID = "id name CORALIA R1 Edition 1.0β"
+ENGINE_ID = "id name CORALIA R1 Edition 1.0β2"
 ADDON = "option name CORALIA_AddOn type check default true"
 Entry = namedtuple("Entry", "rank unit score line")
 MOVE = re.compile(r"(?:[1-9][a-i][1-9][a-i][+]?|[PLNSGBR][*][1-9][a-i])")

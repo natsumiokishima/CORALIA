@@ -1,4 +1,4 @@
-# CORALIA R1 Edition 1.0β のビルド
+# CORALIA R1 Edition 1.0β2 のビルド
 
 リポジトリを取得するか、Release にあるソースコードの ZIP を展開します。以下のコマンドは `Developer` と `eval` が並ぶ階層で実行してください。ここではビルドと試験の手順を説明します。実際に完了した試験は同梱の記録で確認してください。
 
@@ -24,8 +24,8 @@ python Developer\build_pgo.py
 | `engine\CORALIA_*.exe` | SSE42、AVX2、AVXVNNI、AVX512VNNI の４種類 |
 | `Developer\verification\build.json` | コンパイラ、構成、評価データのハッシュ、実行した試験の記録 |
 | `Developer\TEST_BETA.md` | ビルドと試験の結果を「Windows でのビルド」の欄に記録 |
-| `dist\CORALIA_R1_1.0-beta_Windows.zip` | ユーザー向けの ZIP |
-| `dist\CORALIA_R1_1.0-beta_Source.zip` | ソースコードの ZIP |
+| `dist\CORALIA_R1_1.0-beta2_Windows.zip` | ユーザー向けの ZIP |
+| `dist\CORALIA_R1_1.0-beta2_Source.zip` | ソースコードの ZIP |
 
 `.\CORALIA.exe --print-engine` で選択される実行ファイル名を表示できます。起動役は CPU の機能と OS のレジスタ保存状態を調べます。両方の VNNI に対応する場合は AVX-VNNI を選びます。実行時の最小構成は SSE4.2 を使える Windows x64 です。
 
@@ -82,14 +82,14 @@ AVX-VNNI 版は、積和演算を２組ずつ処理する順序を合わせて A
 
 ## Windows 版の配布試験
 
-1. LTO と PGO の両方を外した 1.0β の AVX2 版で基準を作り、Rijin 1.0 原版の記録に上記の既定値２件を反映した基準と、USI 項目の名前、型、既定値を照合します。追加項目は `CORALIA_AddOn` １つで、既定値はオンです。
+1. LTO と PGO の両方を外した 1.0β2 の AVX2 版で基準を作り、Rijin 1.0 原版の記録に上記の既定値２件を反映した基準と、USI 項目の名前、型、既定値を照合します。追加項目は `CORALIA_AddOn` １つで、既定値はオンです。
 2. `CORALIA_AddOn` をオフにして、１スレッド、深さ８の 12 局面を比較します。最善手、評価値、ノード数、読み筋が基準と一致することを４版で確かめます。VNNI ２版は Intel SDE で確認します。SDE の実行時間は実機の速度比較には使えません。
 3. AVX2 版で回帰試験、R1 Edition の接続試験、パスの試験を実行します。起動役は SDE の７種類の CPU 設定で選択結果を確認します。実機では日本語と空白を含むパス、標準入出力、通常終了、起動役を強制終了したときの子プロセスの終了を確認します。
 4. `Developer/package.lst` の配布対象だけを、ユーザー向けとソースコードの２つの ZIP に分けて収め、読み戻し、パスと全ファイルの SHA-256 を照合します。配布用の `book/standard_book.db` には毎回、空の定跡のヘッダーだけを書き出します。利用者の定跡は読み込まず、上書きもしません。GUI での表示確認は別途行います。
 
-### R1 Edition 1.0β の回帰試験
+### R1 Edition 1.0β2 の回帰試験
 
-`Developer` 内からは `python .\build_pgo.py` でも実行できます。工程８では、AVX2 版で [test_only_blocks.py](tests/test_only_blocks.py) を実行します。全合法手が無駄合と分かったときの投了表示を、時間指定と無制限検討の両方で確認します。深さ指定時の受けの順位を調べる `test_depth_settle.py`、確定した無駄合が候補や着手へ戻らないことを調べる `test_confirmed_blocks.py` など、従来の試験も実行します。[試験の説明](tests/README.md) と [1.0β の検証記録](TEST_BETA.md) も参照してください。
+`Developer` 内からは `python .\build_pgo.py` でも実行できます。工程８では、AVX2 版で [test_only_blocks.py](tests/test_only_blocks.py) を実行します。全合法手が無駄合と分かったときの投了表示を、時間指定と無制限検討の両方で確認します。深さ指定時の受けの順位を調べる `test_depth_settle.py`、確定した無駄合が候補や着手へ戻らないことを調べる `test_confirmed_blocks.py` など、従来の試験も実行します。[試験の説明](tests/README.md) と [1.0β2 の検証記録](TEST_BETA.md) も参照してください。
 
 ## Linux の開発用ビルド
 
@@ -127,7 +127,11 @@ GitHub には次のように載せます。ビルドを１回実行すると、`
 | 載せる場所 | 載せる物 | 中身 |
 |---|---|---|
 | Git のリポジトリ | このフォルダー | ソースコード、文書、ライセンス。`.gitignore` により、ビルドで作られる物と `eval/nn.bin` は登録されません |
-| Release | `CORALIA_R1_1.0-beta_Windows.zip` | ユーザー向け。CORALIA.exe、`engine`、`eval`、`book`、README、CHANGELOG、ライセンス類 |
-| Release | `CORALIA_R1_1.0-beta_Source.zip` | ソースコード。リポジトリと同じ構成に、そのビルドの記録を加えたもの |
+| Release | `CORALIA_R1_1.0-beta2_Windows.zip` | ユーザー向け。CORALIA.exe、`engine`、`eval`、`book`、README、CHANGELOG、ライセンス類 |
+| Release | `CORALIA_R1_1.0-beta2_Source.zip` | ソースコード。リポジトリと同じ構成に、そのビルドの記録を加えたもの |
 
 ２つの ZIP は、同じ Release に並べて載せます。README.md、CHANGELOG.md、THIRD_PARTY_NOTICES.md はリポジトリと両方の ZIP で共通です。
+
+## Linux からのクロスビルド
+
+[build_cross.sh](build_cross.sh) で Windows x64 向けにフル LTO、PGO なしでビルドできます。Windows 向けの配布用ビルドと実行試験には上記の build_pgo.py を使います。

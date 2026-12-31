@@ -1,0 +1,4 @@
+id name Path test
+option name CORALIA_AddOn type check default true
+settings {'Threads': 1, 'USI_Hash': 64, 'USI_OwnBook': 'true', 'CORALIA_AddOn': 'false', 'PvInterval': 0}
+PASS Japanese and spaced paths, foreign working directory, engine_name.txt, engine_options.txt, both eval_options.txt files, book probe (9g9f), progress.bin and NNUE search.

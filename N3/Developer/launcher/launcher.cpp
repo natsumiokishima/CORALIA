@@ -37,8 +37,8 @@ void output(DWORD channel, const wchar_t* text) {
 }
 int error(const wchar_t* detail, DWORD code = 0) {
     wchar_t message[512];
-    if (code) swprintf(message, 512, L"CORALIA N3 Edition 1.0β: %ls (Win32 %lu)\r\n", detail, code);
-    else      swprintf(message, 512, L"CORALIA N3 Edition 1.0β: %ls\r\n", detail);
+    if (code) swprintf(message, 512, L"CORALIA N3 Edition 1.0β2: %ls (Win32 %lu)\r\n", detail, code);
+    else      swprintf(message, 512, L"CORALIA N3 Edition 1.0β2: %ls\r\n", detail);
     output(STD_ERROR_HANDLE, message);
     return 2;
 }

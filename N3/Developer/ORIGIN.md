@@ -1,9 +1,9 @@
-# CORALIA N3 Edition 1.0β の由来と変更点
+# CORALIA N3 Edition 1.0β2 の由来と変更点
 
-変更日　2026年12月30日  
+変更日　2027年1月1日  
 CORALIA　Natsumi Okishima, ChatGPT and Claude
 
-この版は NAGISA_V3.1 の改変版です。エンジンの動作は開発版の 1.0α9 と同じです。変更履歴は [CHANGELOG.md](../CHANGELOG.md)、同梱物のライセンスは [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) をご覧ください。
+この版は NAGISA_V3.1 の改変版です。1.0β2 では、柿木方式による無駄合の判定を、連続王手の詰みを確認した局面に限りました。変更履歴は [CHANGELOG.md](../CHANGELOG.md)、同梱物のライセンスは [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) をご覧ください。
 
 ## 使用した版
 

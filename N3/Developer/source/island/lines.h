@@ -117,7 +117,7 @@ struct Certificate {
                 if (interposes && filter && !blocks.expired()) {
                     order(answers,false);
                     if (isBlock(p,answers.front()->line.front())) {
-                        hidden=useless(p,blocks);
+                        hidden=uselessAfterMate(p,blocks);
                         answers.erase(std::remove_if(answers.begin(),answers.end(),
                             [&](const Link& r){return has(hidden,r->line.front());}),answers.end());
                     }

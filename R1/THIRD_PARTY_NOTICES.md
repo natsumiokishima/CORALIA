@@ -1,4 +1,4 @@
-# CORALIA R1 Edition 1.0β の同梱物とライセンス
+# CORALIA R1 Edition 1.0β2 の同梱物とライセンス
 
 CORALIA は、公開されているエンジンと評価データを利用して作られています。作者の皆様に感謝します。全体は [GNU GPL v3](LICENSE) で提供し、別のライセンスが適用されるものは以下に示します。
 
@@ -16,7 +16,7 @@ CORALIA は、公開されているエンジンと評価データを利用して
 | `source/misc.cpp` の MurmurHash64A に基づくハッシュ | Austin Appleby | パブリックドメイン | ファイル内の表示 |
 | `source/incbin` | Dale Weiler | Unlicense | `source/incbin/UNLICENCE` |
 
-表の `ORIGIN.md` と `source` は、ソースコードの ZIP（`CORALIA_R1_1.0-beta_Source.zip`）の `Developer` の中にあります。Rijin 1.0 の README は、やねうら王が用いているプロジェクトとして Stockfish、Apery、SilentMajority を挙げています。
+表の `ORIGIN.md` と `source` は、ソースコードの ZIP（`CORALIA_R1_1.0-beta2_Source.zip`）の `Developer` の中にあります。Rijin 1.0 の README は、やねうら王が用いているプロジェクトとして Stockfish、Apery、SilentMajority を挙げています。
 
 ## 評価関数
 

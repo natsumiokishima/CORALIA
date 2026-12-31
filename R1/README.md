@@ -1,4 +1,4 @@
-# CORALIA R1 Edition 1.0β
+# CORALIA R1 Edition 1.0β2
 
 かぶとぅーき氏の **Rijin 1.0** をベースに、棋譜の検討をより快適に行えるようにした、将棋の USI エンジンです。NAGISA_V3 をベースにした N3 Edition もあります。
 
@@ -11,6 +11,8 @@
 ### 2. 無駄合をしません
 
 無駄合が候補手や読み筋に現れると、本来知りたい手順が画面に現れません。そのイライラを解消しました。
+
+連続王手で詰むことを確認した局面で、柿木方式により無駄合と判定した手を候補手や詰み手順から除きます。詰みが未確認の間は、合駒の先も通常の読み筋を表示します。
 
 ### 3. 思い出王手をしません
 
@@ -40,7 +42,7 @@ CORALIA は、思い出王手を機械的に消すのではなく、この考え
 
 ## 使い始めるには
 
-1. このリポジトリの Releases から `CORALIA_R1_1.0-beta_Windows.zip` をダウンロードします。
+1. このリポジトリの Releases から `CORALIA_R1_1.0-beta2_Windows.zip` をダウンロードします。
 2. ZIP 全体を新しいフォルダーに展開します。
 3. ShogiGUI や ShogiHome など、USI に対応した将棋ソフトに、展開したフォルダーの **CORALIA.exe** を登録します。
 
@@ -61,7 +63,7 @@ USI に登録される独自項目は `CORALIA_AddOn` だけです。空白表�
 
 ## 由来とライセンス
 
-CORALIA の作者は Natsumi Okishima, ChatGPT and Claude です。元の Rijin 1.0 の作者は Kabutooki and Claude Code で、Rijin 1.0 はやねうら王の派生版です。本版は CORALIA プロジェクトによる改変版です（改変日 2026年12月30日）。
+CORALIA の作者は Natsumi Okishima, ChatGPT and Claude です。元の Rijin 1.0 の作者は Kabutooki and Claude Code で、Rijin 1.0 はやねうら王の派生版です。本版は CORALIA プロジェクトによる改変版です（改変日 2027年1月1日）。
 
 | 対象 | ライセンス |
 |---|---|
@@ -72,7 +74,7 @@ CORALIA の作者は Natsumi Okishima, ChatGPT and Claude です。元の Rijin 
 
 - [同梱物の権利者とライセンスの一覧](THIRD_PARTY_NOTICES.md) ／ [Rijin 1.0 の原文（README、LICENSE など）](notices/Rijin-1.0/)
 - [変更履歴](CHANGELOG.md)
-- ソースコードは、`CORALIA_R1_1.0-beta_Windows.zip` と同じ Release にある `CORALIA_R1_1.0-beta_Source.zip` です。再配布の際は、対応するソース、ライセンス、改変記録、権利表示を併せて提供してください。
+- ソースコードは、`CORALIA_R1_1.0-beta2_Windows.zip` と同じ Release にある `CORALIA_R1_1.0-beta2_Source.zip` です。再配布の際は、対応するソース、ライセンス、改変記録、権利表示を併せて提供してください。
 - CORALIA の不具合やご質問は、Rijin の作者ではなく、このリポジトリの Issues へお寄せください。
 
 ## ZIP の中身

@@ -9,6 +9,7 @@ Developer/NAGISA_V3.1-source.zip
 Developer/ORIGIN.md
 Developer/TEST_BETA.md
 Developer/build.sh
+Developer/build_cross.sh
 Developer/build_pgo.py
 Developer/launcher/cpu.h
 Developer/launcher/launcher.cpp
@@ -18,6 +19,9 @@ Developer/package.lst
 Developer/release.py
 Developer/results/linux/beta/paths.txt
 Developer/results/linux/beta/run_all.txt
+Developer/results/linux/beta2/run_all.txt
+Developer/results/linux/beta2/test_paths.txt
+Developer/results/linux/beta2/test_shorten.txt
 Developer/source/.clang-format
 Developer/source/Makefile
 Developer/source/YaneuraOu.vcxproj
@@ -246,6 +250,15 @@ Developer/tests/alpha2_games.csv
 Developer/tests/alpha2_widths.csv
 Developer/tests/audit_156.py
 Developer/tests/audit_nagisa.py
+Developer/tests/beta2/N3_fixtures.jsonl
+Developer/tests/beta2/README.md
+Developer/tests/beta2/baselines.json
+Developer/tests/beta2/blocks4.csv
+Developer/tests/beta2/matrix51.py
+Developer/tests/beta2/terminal_tree.py
+Developer/tests/beta2/test_inherited.py
+Developer/tests/beta2/verify_bulk.py
+Developer/tests/beta2/verify_no_precheck.py
 Developer/tests/pecheck.py
 Developer/tests/reference_nagisa31_linux.json
 Developer/tests/repeat_035.py
@@ -264,6 +277,7 @@ Developer/tests/test_depth_settle.py
 Developer/tests/test_display.py
 Developer/tests/test_economy.py
 Developer/tests/test_infinite_blocks.py
+Developer/tests/test_mate_gate.py
 Developer/tests/test_nagisa_games.py
 Developer/tests/test_only_blocks.py
 Developer/tests/test_paths.py

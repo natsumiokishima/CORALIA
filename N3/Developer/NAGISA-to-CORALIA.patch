@@ -105,7 +105,7 @@ index f37156f..1bf2a9a 100644
  # トーナメント用
  tournament: run_python_script
 diff --git a/engine/yaneuraou-engine/yaneuraou-search.cpp b/engine/yaneuraou-engine/yaneuraou-search.cpp
-index 0c2f039..350fdfa 100644
+index 0c2f039..8369836 100644
 --- a/engine/yaneuraou-engine/yaneuraou-search.cpp
 +++ b/engine/yaneuraou-engine/yaneuraou-search.cpp
 @@ -31,6 +31,9 @@
@@ -233,7 +233,7 @@ index 0c2f039..350fdfa 100644
  
  		// 💡 このあとrootMoves[0]にアクセスして、アクセス違反になるのを防ぐため。
          rootMoves.emplace_back(Move::none());
-@@ -1670,11 +1731,11 @@ void Search::YaneuraOuWorker::start_searching() {
+@@ -1670,11 +1731,26 @@ void Search::YaneuraOuWorker::start_searching() {
          // 1手詰めは、ここでは判定しない。
          // (MultiPVのときに1手詰めを見つけたからと言って探索を終了したくないから。)
  
@@ -246,10 +246,25 @@ index 0c2f039..350fdfa 100644
 -            probeResult.bestscore = mate_in(1);
 +            probeResult.bestmove  = declaration;
 +            probeResult.bestscore = coraliaEnabled ? VALUE_MAX_EVAL : mate_in(1);
++            // [CORALIA 1.0β2] 無制限検討中の宣言勝ち・トライ。確定した評価だけを
++            // stop 待ちに入る前に通知し、bestmove は従来どおり停止後に返す。
++            if (coraliaEnabled && limits.infinite && !main_manager()->ponder)
++            {
++                InfoFull info{};
++                info.depth    = 0;
++                info.multiPV  = 1;
++                info.score    = probeResult.bestscore;
++                info.timeMs   = std::max(TimePoint(1), mainManager.tm.elapsed_time());
++                info.hashfull = tt.hashfull();
++                const std::string pv = declaration.to_usi_string();
++                info.pv = pv;
++                mainManager.updates.onUpdateFull(info);
++                uciPvSent = true;
++            }
              goto SKIP_SEARCH;
          }
      }
-@@ -1683,10 +1744,27 @@ void Search::YaneuraOuWorker::start_searching() {
+@@ -1683,10 +1759,27 @@ void Search::YaneuraOuWorker::start_searching() {
      //     定跡の選択部
      // ---------------------
  
@@ -279,7 +294,7 @@ index 0c2f039..350fdfa 100644
      // ---------------------
      //    通常の思考処理
      // ---------------------
-@@ -1730,7 +1808,17 @@ void Search::YaneuraOuWorker::start_searching() {
+@@ -1730,7 +1823,17 @@ void Search::YaneuraOuWorker::start_searching() {
  
  SKIP_SEARCH:
  
@@ -298,7 +313,7 @@ index 0c2f039..350fdfa 100644
      {
  #if !STOCKFISH
          main_manager()->consume_ponderhit(*this);
-@@ -1766,6 +1854,7 @@ SKIP_SEARCH:
+@@ -1766,6 +1869,7 @@ SKIP_SEARCH:
      // まだ停止していなければスレッドを停止する（"ponderhit" により threads.ponder が
      // リセットされた場合も stop を発生させる）
      threads.stop = true;
@@ -306,7 +321,7 @@ index 0c2f039..350fdfa 100644
  
      // Wait until all threads have finished
      // すべてのスレッドが終了するのを待つ
-@@ -1773,6 +1862,16 @@ SKIP_SEARCH:
+@@ -1773,6 +1877,16 @@ SKIP_SEARCH:
  
      threads.wait_for_search_finished();
  
@@ -323,7 +338,7 @@ index 0c2f039..350fdfa 100644
  // 💡 やねうら王では、npmsecをサポートしない。
  #if STOCKFISH
      // When playing in 'nodes as time' mode, subtract the searched nodes from
-@@ -1811,7 +1910,10 @@ SKIP_SEARCH:
+@@ -1811,7 +1925,10 @@ SKIP_SEARCH:
      Skill skill = Skill(20, 0);
  #endif
  
@@ -335,7 +350,7 @@ index 0c2f039..350fdfa 100644
          && rootMoves[0].pv[0] != Move::none())
  #if STOCKFISH
          bestThread = threads.get_best_thread()->worker.get();
-@@ -1821,6 +1923,23 @@ SKIP_SEARCH:
+@@ -1821,6 +1938,23 @@ SKIP_SEARCH:
  #endif
  
      // 次回の探索のときに何らか使えるのでベストな指し手の評価値を保存しておく。
@@ -359,7 +374,7 @@ index 0c2f039..350fdfa 100644
      main_manager()->bestPreviousScore        = bestThread->rootMoves[0].score;
      main_manager()->bestPreviousAverageScore = bestThread->rootMoves[0].averageScore;
  #if !STOCKFISH
-@@ -1880,7 +1999,9 @@ SKIP_SEARCH:
+@@ -1880,7 +2014,9 @@ SKIP_SEARCH:
      //
      // 2. の場合、iterative_deepening()中に出力済みだったとしても、
      // それはmain threadのPVなので、採用されたbestThreadのPVを改めて出力する。
@@ -370,7 +385,7 @@ index 0c2f039..350fdfa 100644
      {
          if (search_skipped)
          {
-@@ -1946,7 +2067,16 @@ SKIP_SEARCH:
+@@ -1946,7 +2082,16 @@ SKIP_SEARCH:
      {
  		// 🌈 extract_ponder_from_tt()に
  		//     ponder_candidateを渡して、ponderの指し手をひねり出す。
@@ -388,7 +403,7 @@ index 0c2f039..350fdfa 100644
              || bestThread->rootMoves[0].extract_ponder_from_tt(tt, rootPos,
                                                                 main_manager()->ponder_candidate))
              ponder = USIEngine::move(bestThread->rootMoves[0].pv[1]);
-@@ -1986,6 +2116,23 @@ SKIP_SEARCH:
+@@ -1986,6 +2131,23 @@ SKIP_SEARCH:
  
  bool Search::YaneuraOuWorker::iterative_deepening() {
  
@@ -412,7 +427,7 @@ index 0c2f039..350fdfa 100644
      // もし自分がメインスレッドであるならmainThreadにmain_managerのポインタを代入。
      // 自分がサブスレッドのときは、これはnullptrになる。
      SearchManager* mainThread = (is_mainthread() ? main_manager() : nullptr);
-@@ -2178,8 +2325,28 @@ bool Search::YaneuraOuWorker::iterative_deepening() {
+@@ -2178,8 +2340,28 @@ bool Search::YaneuraOuWorker::iterative_deepening() {
  
          // 💡 aspiration window searchのために反復深化の前回のiterationのスコアをコピーしておく
  
@@ -442,7 +457,7 @@ index 0c2f039..350fdfa 100644
  
          // 🤔 将棋ではこれ使わなくていいような？
  
-@@ -2197,6 +2364,9 @@ bool Search::YaneuraOuWorker::iterative_deepening() {
+@@ -2197,6 +2379,9 @@ bool Search::YaneuraOuWorker::iterative_deepening() {
  
          // MultiPV loop. We perform a full root search for each PV line
          // MultiPVのloop。MultiPVのためにこの局面の候補手をN個選出する。
@@ -452,7 +467,7 @@ index 0c2f039..350fdfa 100644
          for (pvIdx = 0; pvIdx < multiPV; ++pvIdx)
          {
              // 📝 chessではtbRankの処理が必要らしい。将棋では関係なさげなのでコメントアウト。
-@@ -2303,6 +2473,10 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
+@@ -2303,6 +2488,10 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
                  Depth adjustedDepth =
                    std::max(1, rootDepth - failedHighCnt - 3 * (searchAgainCounter + 1) / 4);
                  rootDelta = beta - alpha;
@@ -463,7 +478,7 @@ index 0c2f039..350fdfa 100644
                  bestValue = search<Root>(rootPos, ss, alpha, beta, adjustedDepth, false);
  
                  // Bring the best move to the front. It is critical that sorting
-@@ -2394,6 +2568,32 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
+@@ -2394,6 +2583,32 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
                  assert(alpha >= -VALUE_INFINITE && beta <= VALUE_INFINITE);
              }
  
@@ -496,7 +511,7 @@ index 0c2f039..350fdfa 100644
              // Sort the PV lines searched so far and update the GUI
              // これまでに探索したPVラインをソートし、GUIを更新する
  
-@@ -2402,6 +2602,52 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
+@@ -2402,6 +2617,52 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
  
              std::stable_sort(rootMoves.begin() /* + pvFirst */, rootMoves.begin() + pvIdx + 1);
  
@@ -549,7 +564,7 @@ index 0c2f039..350fdfa 100644
              if (mainThread
                  && (threads.stop || pvIdx + 1 == multiPV || nodes > 10000000)
                  // A thread that aborted search can have mated-in/TB-loss PV and
-@@ -2427,7 +2673,9 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
+@@ -2427,7 +2688,9 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
                  main_manager()->pv(*this, threads, tt, rootDepth);
  #else
              {
@@ -560,7 +575,7 @@ index 0c2f039..350fdfa 100644
                  // 最後にPVを出力した時刻を格納しておく。
                  search_options.lastPvInfoTime = now();
                  uciPvSent = (pvIdx + 1 == multiPV);
-@@ -2458,7 +2706,8 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
+@@ -2458,7 +2721,8 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
          // 残りのルート手を調べると、その負けが延びたり反証されたりする可能性がある。
          // そのため、ここでは前回の反復深化で得たスコアに戻す。
  
@@ -570,7 +585,7 @@ index 0c2f039..350fdfa 100644
              && is_loss(rootMoves[0].score))
          {
              // Bring the last best move to the front for best thread selection.
-@@ -2494,7 +2743,10 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
+@@ -2494,7 +2758,10 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
          // 💡 multi_pvのときは一つのpvで詰みを見つけただけでは停止するのは良くないので
          //     早期終了はmultiPV == 1のときのみ行なう。
  
@@ -582,7 +597,21 @@ index 0c2f039..350fdfa 100644
          {
              // 勝ちを読みきっているのに将棋所の表示が追いつかずに、将棋所がフリーズしていて、その間の時間ロスで
              // 時間切れで負けることがある。
-@@ -3014,6 +3266,17 @@ Value YaneuraOuWorker::search(Position& pos, Stack* ss, Value alpha, Value beta,
+@@ -2506,8 +2773,12 @@ delta     = aspiration_window_1 + threadIdx % 8 + std::abs(rootMoves[pvIdx].mean
+                 break;
+ 
+             // 詰まされる形についても同様。こちらはmateの2.5倍以上、iterationを回したなら探索を打ち切る。
++            // [CORALIA 1.0β2] 玉方で合駒の確認中は主探索の早期終了だけを抑える。
++            // 通常の時間制御と外部 stop は有効。合駒のリスト自体は専用側だけが扱う。
+             if (!limits.mate && bestValue <= VALUE_MATED_IN_MAX_PLY
+-                && (bestValue - (-VALUE_MATE) + 2) * 5 / 2 < (Value) (rootDepth))
++                && (bestValue - (-VALUE_MATE) + 2) * 5 / 2 < (Value) (rootDepth)
++                && !(coraliaEnabled && mainThread && Island::active
++                     && Island::active->rootPending && !Island::active->proved))
+                 break;
+         }
+ 
+@@ -3014,6 +3285,17 @@ Value YaneuraOuWorker::search(Position& pos, Stack* ss, Value alpha, Value beta,
      auto& search_options = main_manager()->search_options;
  #endif
  
@@ -600,7 +629,7 @@ index 0c2f039..350fdfa 100644
      // 前回の反復深化で得たPV lineを辿っているか。
      // Stockfishでは、このline上でIIRとquiet shallow pruningを抑制して、
      // 前回のPVを浅い枝刈りで壊しにくくしている。
-@@ -4089,6 +4352,11 @@ probCutBeta = beta + Search_Probcut_1 - Search_Probcut_2 * improving;
+@@ -4089,6 +4371,11 @@ probCutBeta = beta + Search_Probcut_1 - Search_Probcut_2 * improving;
              //     MovePickerはprob cutの時に、
              //    (GenerateAllLegalMovesオプションがオンであっても)歩の成らずは返してこないことを保証すべき。
  
@@ -612,7 +641,7 @@ index 0c2f039..350fdfa 100644
  #if STOCKFISH
              do_move(pos, move, st, ss);
  #else
-@@ -4108,6 +4376,8 @@ probCutBeta = beta + Search_Probcut_1 - Search_Probcut_2 * improving;
+@@ -4108,6 +4395,8 @@ probCutBeta = beta + Search_Probcut_1 - Search_Probcut_2 * improving;
                                         !cutNode);
  
              undo_move(pos, move);
@@ -621,7 +650,7 @@ index 0c2f039..350fdfa 100644
  
              if (value >= probCutBeta)
              {
-@@ -4159,7 +4429,10 @@ probCutBeta = beta + Search_small_Probcut_1;
+@@ -4159,7 +4448,10 @@ probCutBeta = beta + Search_small_Probcut_1;
                    &sharedHistory, ss->ply
  #if !STOCKFISH
                    ,
@@ -632,7 +661,7 @@ index 0c2f039..350fdfa 100644
  #endif
      );
  
-@@ -4294,9 +4567,12 @@ if (ss->ttPv)
+@@ -4294,9 +4586,12 @@ if (ss->ttPv)
  
          // 📊 【計測資料 7.】 浅い深さでの枝刈りを行なうときに王手がかかっていないことを条件に入れる/入れない
  
@@ -646,7 +675,7 @@ index 0c2f039..350fdfa 100644
          {
              // Skip quiet moves if movecount exceeds our threshold
              // movecountが閾値を超えた場合、quietの手をスキップします
-@@ -4623,6 +4899,11 @@ int tripleMargin = Search_Extensions4_1 + Search_Extensions4_2 * PvNode - Search
+@@ -4623,6 +4918,11 @@ int tripleMargin = Search_Extensions4_1 + Search_Extensions4_2 * PvNode - Search
          // -----------------------
  
  		// 指し手で1手進める
@@ -658,7 +687,7 @@ index 0c2f039..350fdfa 100644
          do_move(pos, move, st, givesCheck, ss);
  
          // Add extension to new depth
-@@ -4764,7 +5045,17 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
+@@ -4764,7 +5064,17 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
  		        Late Move Reductionは、遅い指し手の削減を意味していて、LMRと略される。
  		*/
  
@@ -677,7 +706,7 @@ index 0c2f039..350fdfa 100644
          {
              /*
  			  💡 depthを減らして探索させて、その指し手がfail highしたら元のdepthで再度探索する。
-@@ -4791,7 +5082,8 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
+@@ -4791,7 +5101,8 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
  			Depth d = std::max(1, std::min(newDepth - r / 1024, newDepth + 2)) + PvNode;
  
              ss->reduction = newDepth - d;
@@ -687,7 +716,7 @@ index 0c2f039..350fdfa 100644
              ss->reduction = 0;
  
              // Do a full-depth search when reduced LMR search fails high
-@@ -4800,7 +5092,8 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
+@@ -4800,7 +5111,8 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
              // (*Scaler) Shallower searches here don't scale well
              // （*Scaler）ここで浅い探索を増やしても(長い持ち時間では)うまくスケールしない
  
@@ -697,7 +726,7 @@ index 0c2f039..350fdfa 100644
              {
                  // Adjust full-depth search based on LMR results - if the result was
                  // good enough search deeper, if it was bad enough search shallower.
-@@ -4813,7 +5106,8 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
+@@ -4813,7 +5125,8 @@ r -= ss->statScore * Search_Decrease_reduction_for_PvNodes_9_1 / 4096;
                  newDepth += doDeeperSearch - doShallowerSearch;
  
                  if (newDepth > d)
@@ -707,7 +736,7 @@ index 0c2f039..350fdfa 100644
  
                  // Post LMR continuation history updates
                  // LMR後のcontinuation historyの更新
-@@ -4833,7 +5127,8 @@ update_continuation_histories(ss, movedPiece, move.to_sq(), Search_Post_LMR_cont
+@@ -4833,7 +5146,8 @@ update_continuation_histories(ss, movedPiece, move.to_sq(), Search_Post_LMR_cont
          // Step 18. LMRがスキップされた場合の完全な探索
          // -----------------------
  
@@ -717,7 +746,7 @@ index 0c2f039..350fdfa 100644
          {
              // Increase reduction if ttMove is not present
              // ttMoveが存在しない場合、削減を増やします。
-@@ -4852,7 +5147,8 @@ if (!ttData.move)
+@@ -4852,7 +5166,8 @@ if (!ttData.move)
  // Note that if expected reduction is high, we reduce search depth here
              // 期待される削減が大きい場合、ここで探索深さを1減らすことに注意してください。
  
@@ -727,7 +756,7 @@ index 0c2f039..350fdfa 100644
                                     newDepth - (r > Search_Full_depth_search_threshold_2b_1) - (r > Search_Full_depth_search_threshold_2b_2 && newDepth > 2), !cutNode);
  
  
-@@ -4871,8 +5167,13 @@ if (!ttData.move)
+@@ -4871,8 +5186,13 @@ if (!ttData.move)
  		       これはせずにbeta cutしてしまう。
  		*/
  
@@ -742,7 +771,7 @@ index 0c2f039..350fdfa 100644
              // 次のnodeのPVポインターはこのnodeのpvバッファを指すようにしておく。
              (ss + 1)->pv = &pv;
              (ss + 1)->pv->clear();
-@@ -4888,7 +5189,8 @@ if (!ttData.move)
+@@ -4888,7 +5208,8 @@ if (!ttData.move)
                  newDepth = std::max(newDepth, 1);
  
  			// 📝 full depthで探索するときはcutNodeにしてはいけない。
@@ -752,7 +781,7 @@ index 0c2f039..350fdfa 100644
          }
  
  		// -----------------------
-@@ -4916,6 +5218,20 @@ if (!ttData.move)
+@@ -4916,6 +5237,20 @@ if (!ttData.move)
              return VALUE_ZERO;
  
  		// -----------------------
@@ -773,7 +802,7 @@ index 0c2f039..350fdfa 100644
          //  root node用の特別な処理
          // -----------------------
  
-@@ -5852,10 +6168,17 @@ futilityBase = ss->staticEval + Search_standPat_1;
+@@ -5852,10 +6187,17 @@ futilityBase = ss->staticEval + Search_standPat_1;
  
  		// 📝 1手動かして、再帰的にqsearch()を呼ぶ
  
@@ -791,7 +820,7 @@ index 0c2f039..350fdfa 100644
  
  		ASSERT_LV3(-VALUE_INFINITE < value && value < VALUE_INFINITE);
  
-@@ -6437,7 +6760,9 @@ void SearchManager::check_time(Search::YaneuraOuWorker& worker) {
+@@ -6437,7 +6779,9 @@ void SearchManager::check_time(Search::YaneuraOuWorker& worker) {
            // 3.
            (worker.limits.movetime && elapsedFromPonderhit >= worker.limits.movetime)
            // 4.
@@ -802,7 +831,7 @@ index 0c2f039..350fdfa 100644
            // 5.
            || (tm.search_end && tm.search_end <= elapsed))
  
-@@ -6604,7 +6929,11 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
+@@ -6604,7 +6948,11 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
      auto&      rootMoves = worker.rootMoves;
      auto&      pos       = worker.rootPos;
      size_t     pvIdx     = worker.pvIdx;
@@ -815,7 +844,7 @@ index 0c2f039..350fdfa 100644
  #if STOCKFISH
      uint64_t tbHits = threads.tb_hits() + (worker.tbConfig.rootInTB ? rootMoves.size() : 0);
  #endif
-@@ -6613,11 +6942,21 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
+@@ -6613,11 +6961,21 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
      {
          bool updated = rootMoves[i].score != -VALUE_INFINITE;
  
@@ -837,7 +866,7 @@ index 0c2f039..350fdfa 100644
  
          if (v == -VALUE_INFINITE)
              v = VALUE_ZERO;
-@@ -6672,8 +7011,9 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
+@@ -6672,8 +7030,9 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
  
                  // まず、rootMoves.pvを辿れるところまで辿る。
                  // rootMoves[i].pv[0]は宣言勝ちの指し手(Move::win())の可能性があるので注意。
@@ -849,7 +878,7 @@ index 0c2f039..350fdfa 100644
                  else
                  {
                      // 次の手を置換表から拾う。
-@@ -6711,7 +7051,8 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
+@@ -6711,7 +7070,8 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
                  pos.undo_move(moves[--ply]);
  		}
          else
@@ -859,7 +888,7 @@ index 0c2f039..350fdfa 100644
                  pv += USIEngine::move(m) + ' ';
  #endif
  
-@@ -6731,7 +7072,8 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
+@@ -6731,7 +7091,8 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
          InfoFull info;
  
          info.depth    = d;
@@ -869,7 +898,7 @@ index 0c2f039..350fdfa 100644
          info.multiPV  = i + 1;
  #if STOCKFISH
          info.score = {v, pos};  // 📝 StockfishではValue,Position&からScore型に変換する。
-@@ -6753,8 +7095,26 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
+@@ -6753,8 +7114,26 @@ void SearchManager::pv(Search::YaneuraOuWorker&  worker,
          info.pv       = pv;
          info.hashfull = tt.hashfull();
  
@@ -935,10 +964,10 @@ index 3a166f9..8eb6b88 100644
  	// threadIdx     : threadのindex(0からの連番), 0がmain thread
 diff --git a/island/blocks.h b/island/blocks.h
 new file mode 100644
-index 0000000..1c2fa18
+index 0000000..d36e5b3
 --- /dev/null
 +++ b/island/blocks.h
-@@ -0,0 +1,408 @@
+@@ -0,0 +1,452 @@
 +// SPDX-License-Identifier: GPL-3.0
 +// CORALIA 0.3.0. Kakinoki, Computer Shogi (1990), §4.4.2, pp. 94–96.
 +// In particular, Fig. 4.9 is NOT an ineffective interposition.
@@ -949,6 +978,8 @@ index 0000000..1c2fa18
 +#include "../movegen.h"
 +#include "../position.h"
 +#include <algorithm>
++#include <array>
++#include <set>
 +#include <functional>
 +#include <map>
 +#include <tuple>
@@ -1240,6 +1271,13 @@ index 0000000..1c2fa18
 +        return false;
 +    }
 +
++    // [CORALIA 1.0β2] 詰み上がりの連続合。攻方は合駒を取る一手だけを指すので、
++    // この区間では攻方の持駒が一枚ずつ増え、同一局面には戻らない。
++    // 同じ判定内で同じ盤面・持駒・手番・手数の証明だけを再利用する。
++    using EndKey=std::tuple<std::array<Piece,81>,Hand,Hand,Color,int>;
++    std::set<EndKey> terminalWins;
++    bool terminalRoot=false;
++
 +    // Universal defender node after a check. A real block costs two plies
 +    // including the next attacker move. A null pair must stay within the
 +    // *local* N, which may be strictly less than the caller's allowance.
@@ -1256,6 +1294,26 @@ index 0000000..1c2fa18
 +        Mark mark(count[bucket(p.state())]);
 +        MoveList<LEGAL_ALL> replies(p);
 +        if (!replies.size()) return true;
++        if (!limit) {
++            for (Move m : replies) if (!block(p,m)) return false;
++            // N=0 では攻方に駒を打つ手番がなく、取得駒の利用もない。
++            EndKey key;
++            if (terminalRoot && reuse) {
++                auto& board=std::get<0>(key);
++                for (int i=0;i<81;++i) board[i]=p.piece_on(Square(i));
++                std::get<1>(key)=p.hand_of(BLACK);
++                std::get<2>(key)=p.hand_of(WHITE);
++                std::get<3>(key)=p.side_to_move();
++                std::get<4>(key)=ply;
++                if (terminalWins.count(key)) return true;
++            }
++            for (Move m : replies) {
++                Step answer(p,m);
++                if (!neutralized(p,m.to_sq(),0,ply+1)) return false;
++            }
++            if (terminalRoot && reuse && !interrupted) terminalWins.insert(key);
++            return !interrupted;
++        }
 +        bool hasBlocks = std::any_of(replies.begin(), replies.end(),
 +                                     [&](Move m) { return block(p, m); });
 +        if (!hasBlocks) {
@@ -1295,9 +1353,24 @@ index 0000000..1c2fa18
 +                   int cap = 0, u64 hintNodes = 0, bool fast = false)
 +        : budget(b), solver(dfpn), quickFlight(fast || dfpn), nonBlockCap(cap), hintCap(hintNodes), unit(b.left) {}
 +
++    // [CORALIA 1.0β2] 詰み上がり専用。合駒以外が一手でもあれば対象外。
++    // 全合駒に対し、同じ升で取る王手だけで詰むときに限って成立する。
++    // 逃げ・取り・有効合・打ち切りのどれか一つでもあれば一手も除かない。
++    bool terminal(Position& p,const MoveList<LEGAL_ALL>& replies) {
++        if (!p.in_check() || !replies.size() || repeat(p)) return false;
++        for (Move m : replies) if (!block(p,m)) return false;
++        auto at=p.state();
++        for (int i=0; i<p.state()->pliesFromNull && at->previous; ++i) {
++            at=at->previous;
++            ++count[bucket(at)];
++        }
++        terminalRoot=true;
++        return covered(p,0,0);
++    }
++
 +    // [CORALIA 1.0-alpha2] 基準の確定に至らなければ全合駒、個別の中断なら
 +    // その手と未検証の手を pending に残す。中断は無駄合・有効の根拠に使わない。
-+    Path find(Position& p, Path* pending = nullptr, const Path* priority = nullptr,
++    Path findAfterMate(Position& p, Path* pending = nullptr, const Path* priority = nullptr,
 +              const std::function<void(Move)>& onHidden = {}) {
 +        Path result;
 +        if (!p.in_check()) { if (pending) pending->clear(); return result; }
@@ -1343,8 +1416,8 @@ index 0000000..1c2fa18
 +};
 +} // namespace Interposition
 +
-+inline std::vector<Move> useless(Position& p, Budget& budget) {
-+    return Interposition::Proof(budget).find(p);
++inline std::vector<Move> uselessAfterMate(Position& p, Budget& budget) {
++    return Interposition::Proof(budget).findAfterMate(p);
 +}
 +} // namespace YaneuraOu::Island
 diff --git a/island/continuation.h b/island/continuation.h
@@ -1590,10 +1663,10 @@ index 0000000..13da206
 +} // namespace YaneuraOu::Island
 diff --git a/island/defense.h b/island/defense.h
 new file mode 100644
-index 0000000..e009fb9
+index 0000000..2ef494b
 --- /dev/null
 +++ b/island/defense.h
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,157 @@
 +// SPDX-License-Identifier: GPL-3.0
 +#pragma once
 +#include "continuation.h"
@@ -1616,14 +1689,18 @@ index 0000000..e009fb9
 +            if (repeat(p)) return {};
 +            Path legalReplies,hidden;
 +            bool blocks=false;
-+            for (Move a:MoveList<LEGAL_ALL>(p)) {
++            const MoveList<LEGAL_ALL> all(p);
++            for (Move a:all) {
 +                legalReplies.push_back(a);
 +                blocks|=isBlock(p,a);
 +            }
-+            if (filter && blocks) hidden=Interposition::Proof(b,nullptr,0,0,true).find(p);
++            if (filter && blocks && Interposition::Proof(b,nullptr,0,0,true).terminal(p,all))
++                hidden=legalReplies;
 +            for (Move a:legalReplies) {
 +                if (has(hidden,a)) continue;
 +                if (i+2>=path.size() || b.stop()) return {};
++                // [CORALIA 1.0β2] 合駒を取る王手を、短縮手順の検証にも含める。
++                const Square block=filter && isBlock(p,a) ? a.to_sq() : SQ_NONE;
 +                Link next;
 +                {
 +                    Step reply(p,a);
@@ -1632,12 +1709,20 @@ index 0000000..e009fb9
 +                    else {
 +                        // 合駒の判定を含め、通常の詰み短縮と同じ時間・ノード制限を共有。
 +                        Refinement::Search other(b,b,filter);
-+                        next=other.bestAttack(p,int(path.size()-i-2));
++                        next=other.bestAttack(p,int(path.size()-i-2),block,int(i)+2);
 +                    }
 +                }
 +                if (!next || b.expired()) return {};
 +                replies.push_back(compose(p,a,{std::move(next)},false));
 +            }
++            if (filter && blocks && hidden.empty() && !b.expired()) {
++                hidden=Interposition::Proof(b,nullptr,0,0,true).findAfterMate(p);
++                replies.erase(std::remove_if(replies.begin(),replies.end(),[&](const Link& r){
++                    return has(hidden,r->line.front());
++                }),replies.end());
++            }
++            for (const auto& r:replies)
++                if (r->line.size() >= path.size()-i) return {};
 +        }
 +        if (b.expired()) return {};
 +        return compose(p,m,std::move(replies),true);
@@ -2057,7 +2142,7 @@ index 0000000..a6e8040
 +} // namespace YaneuraOu::Island
 diff --git a/island/lines.h b/island/lines.h
 new file mode 100644
-index 0000000..3964c86
+index 0000000..dec91f0
 --- /dev/null
 +++ b/island/lines.h
 @@ -0,0 +1,153 @@
@@ -2180,7 +2265,7 @@ index 0000000..3964c86
 +                if (interposes && filter && !blocks.expired()) {
 +                    order(answers,false);
 +                    if (isBlock(p,answers.front()->line.front())) {
-+                        hidden=useless(p,blocks);
++                        hidden=uselessAfterMate(p,blocks);
 +                        answers.erase(std::remove_if(answers.begin(),answers.end(),
 +                            [&](const Link& r){return has(hidden,r->line.front());}),answers.end());
 +                    }
@@ -2751,10 +2836,10 @@ index 0000000..89ef715
 +}
 diff --git a/island/refine.h b/island/refine.h
 new file mode 100644
-index 0000000..83f420f
+index 0000000..0faecaa
 --- /dev/null
 +++ b/island/refine.h
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,154 @@
 +// SPDX-License-Identifier: GPL-3.0
 +// Improve an already proved attack. Every published route owns a witness
 +// for each effective reply. An interrupted comparison retains no partial tree.
@@ -2762,6 +2847,7 @@ index 0000000..83f420f
 +
 +#include "../usi.h"
 +#include "lines.h"
++#include "settings.h"
 +
 +namespace YaneuraOu::Island {
 +namespace Refinement {
@@ -2785,8 +2871,10 @@ index 0000000..83f420f
 +    // Complete a whole distance before comparing costs. Do this separately
 +    // for every reply: a shorter branch need not spend its sibling's budget
 +    // of plies, even if that sibling sets the displayed principal variation.
-+    Link shortest(Position& p, int cap) {
-+        if (cap < 1 || stopped() || repeat(p)) return {};
++    // [CORALIA 1.0β2] 合駒を取る王手だけは、表示手数を超える最後の一巡でも
++    // 読む。合駒とその取りを省けるかは、全応手の詰みを確認した後に決める。
++    Link shortest(Position& p, int cap, Square block, int ply) {
++        if (cap < 1 || ply >= MaxPly || stopped() || repeat(p)) return {};
 +        Path candidates;
 +        // [CORALIA 追加 0.3.5] 読み筋途中の逆王手では王手回避を兼ねる王手だけを読む。
 +        if (p.in_check()) {
@@ -2797,10 +2885,13 @@ index 0000000..83f420f
 +                if (p.legal(m)) candidates.push_back(m);
 +        }
 +        if (candidates.empty()) return {};
-+        for (int n = 1; n <= cap; n += 2) {
++        const int limit = cap + (block == SQ_NONE ? 0 : 2);
++        for (int n = 1; n <= limit; n += 2) {
 +            Link best;
 +            for (Move m : candidates) {
-+                Link trial = attack(p, m, n);
++                if (n > cap && m.to_sq() != block) continue;
++                Link trial = attack(p, m, n, ply);
++                if (n > cap && trial) return trial;
 +                if (interrupted) return {};
 +                if (trial && (!best || trial->line.size() < best->line.size()
 +                    || (trial->line.size() == best->line.size()
@@ -2812,20 +2903,20 @@ index 0000000..83f420f
 +        return {};
 +    }
 +
-+    bool answer(Position& p, Move reply, int cap, List& replies) {
++    bool answer(Position& p, Move reply, int cap, List& replies, int ply, Square block=SQ_NONE) {
 +        if (cap < 3) return false;
 +        Link next;
 +        {
 +            Step evasion(p, reply);
-+            next = shortest(p, cap - 2);
++            next = shortest(p, cap - 2, block, ply + 2);
 +        }
 +        if (!next) return false;
 +        replies.push_back(compose(p, reply, {std::move(next)}, false));
 +        return true;
 +    }
 +
-+    // [CORALIA 追加] 王手後の受けを一手ずつ調べる。無駄合の除外が有効でも、判定が済んでいない合駒には詰みの証明を求める。
-+    Link attack(Position& p, Move check, int cap) {
++    // [CORALIA 1.0β2] 合駒以外の応手を先に読み切る。詰み上がりは N=0。
++    Link attack(Position& p, Move check, int cap, int ply) {
 +        if (stopped()) return {};
 +        List replies;
 +        {
@@ -2834,11 +2925,16 @@ index 0000000..83f420f
 +            Path blocks;
 +            // An ordinary flight or capture can refute the trial immediately.
 +            // Obtain a Kakinoki proof only if all these replies are covered.
-+            for (Move reply : MoveList<LEGAL_ALL>(p)) {
++            const MoveList<LEGAL_ALL> legalReplies(p);
++            for (Move reply : legalReplies) {
 +                if (filter && isBlock(p, reply)) blocks.push_back(reply);
-+                else if (!answer(p, reply, cap, replies)) return {};
++                else if (!answer(p, reply, cap, replies, ply)) return {};
 +            }
 +            if (!blocks.empty()) {
++                const bool terminalOnly=replies.empty();
++                if (!terminalOnly)
++                    for (Move reply:blocks)
++                        if (!answer(p,reply,cap,replies,ply,reply.to_sq())) return {};
 +                Budget local = interpositions;
 +                // [CORALIA 1.0α2] 詰み確定後の初手比較では局面ごとの無駄合判定と
 +                // 初手全体の検証上限をともに守る。先に読んだ別の合駒が１回分を
@@ -2847,15 +2943,26 @@ index 0000000..83f420f
 +                const auto before=local.left;
 +                local.until = std::min(local.until, work.until);
 +                if (!local.cancel) local.cancel = work.cancel;
-+                const Path hidden = Interposition::Proof(local,nullptr,0,0,perPosition).find(p);
++                Interposition::Proof classifier(local,nullptr,0,0,perPosition);
++                Path hidden;
++                if (replies.empty()) {
++                    if (classifier.terminal(p,legalReplies)) hidden=blocks;
++                } else {
++                    hidden=classifier.findAfterMate(p);
++                    replies.erase(std::remove_if(replies.begin(),replies.end(),[&](const Link& r){
++                        return has(hidden,r->line.front());
++                    }),replies.end());
++                }
 +                if (perPosition) {
 +                    work.left-=before-local.left;
 +                    if (local.expired()) incomplete=true;
 +                } else interpositions.left = local.left;
-+                // Unclassified moves remain real defenses. In particular
-+                // a zero budget can never turn a block into a null pair.
-+                for (Move reply : blocks)
-+                    if (!has(hidden, reply) && !answer(p, reply, cap, replies)) return {};
++                if (terminalOnly && hidden.empty())
++                    for (Move reply:blocks)
++                        if (!answer(p,reply,cap,replies,ply)) return {};
++                // 未確認の合駒も含め、残った応手はすべて手数内に収める。
++                for (const auto& r:replies)
++                    if (int(r->line.size()) >= cap) return {};
 +            }
 +        }
 +        return compose(p, check, std::move(replies), true);
@@ -2867,8 +2974,8 @@ index 0000000..83f420f
 +
 +    bool complete() const {return !interrupted && !incomplete;}
 +
-+    Link bestAttack(Position& p,int maximum) {
-+        return shortest(p,std::min(maximum,int(MAX_PLY)-1));
++    Link bestAttack(Position& p,int maximum,Square block=SQ_NONE,int ply=0) {
++        return shortest(p,std::min(maximum,int(MAX_PLY)-1),block,ply);
 +    }
 +
 +    // [CORALIA 追加] 初手を固定する場合も、受け方の応手ごとにその先の最短手順を調べる。
@@ -2877,7 +2984,7 @@ index 0000000..83f420f
 +            || repeat(p)) return {};
 +        // The root move is fixed. Its longest effective defense determines
 +        // distance; no iterative re-search of this entire root is needed.
-+        return attack(p, required, std::min(maximum, int(MAX_PLY) - 1));
++        return attack(p, required, std::min(maximum, int(MAX_PLY) - 1), 0);
 +    }
 +};
 +} // namespace Refinement
@@ -3041,10 +3148,10 @@ index 0000000..aa35435
 +} // namespace YaneuraOu::Island
 diff --git a/island/session.h b/island/session.h
 new file mode 100644
-index 0000000..ab789a4
+index 0000000..63e3c81
 --- /dev/null
 +++ b/island/session.h
-@@ -0,0 +1,1273 @@
+@@ -0,0 +1,1371 @@
 +// SPDX-License-Identifier: GPL-3.0
 +// CORALIA 0.3.5 / ShogiIsland / 2026-12-25
 +#pragma once
@@ -3097,13 +3204,12 @@ index 0000000..ab789a4
 +    size_t count;
 +    u64 blockCap,nodeCap;
 +    Path allowed;
-+    // [CORALIA 1.0α2] 合法な受けのうち、初回の検査を完了できなかった合駒。
++    // [CORALIA 1.0β2] 連続王手の証明が得られるまで、合駒は候補に残す。
 +    // 初期化後は証明スレッドだけが更新。通常探索中の rootMoves は変更しない。
 +    Path pendingBlocks;
 +    // [CORALIA 1.0α4] 並行探索開始後の除外は io を保持して更新し、
 +    // 通常探索の rootMoves を直接書き換えず、候補表示・着手へ同時に反映する。
 +    Path lateHidden;
-+    u64 initialVisits=0;
 +    Interposition::RootProgress progress;
 +    bool dynamicRoot=false;
 +    Budget::Clock::time_point rootEnd = Budget::Clock::time_point::max();
@@ -3146,10 +3252,6 @@ index 0000000..ab789a4
 +            // 応答時間を既に控除。全応手を確認できた後は、検査完了か共通期限まで。
 +            b.until=early ? now+delta/100*5 : rootEnd;
 +        }
-+        else if (early && !limits.nodes) {
-+            // go infinite の初回表示を妨げない。再検査には時間・ノード上限を付けない。
-+            b.until=now+std::chrono::milliseconds(10);
-+        }
 +        return b;
 +    }
 +    static long long allowedUs(const Budget& b, Budget::Clock::time_point start) {
@@ -3165,7 +3267,7 @@ index 0000000..ab789a4
 +                  << " spent " << test.used() << " hints " << test.hintUsed() << " duration " << duration
 +                  << " hidden [" << notation(hidden) << "] pending [" << notation(pending) << "]" << sync_endl;
 +    }
-+    bool allBlocksHidden=false;
++    bool allBlocksHidden=false,sentResign=false;
 +    List proofs, displayed;
 +    Path omitted;
 +    // Ordinary rows requested from the main worker, including replacements
@@ -3214,10 +3316,9 @@ index 0000000..ab789a4
 +        if (!ledger) work+=available-b.left;
 +        if (routes.empty() || b.expired()) return {};
 +        Rows result;
-+        Budget blocks=clockBudget();
 +        for (auto& r:routes) {
 +            const int d=int(r->line.size());
-+            auto pv=screen(r->line,notation(r->line),blocks);
++            auto pv=notation(r->line);
 +            if (pv.empty() || b.expired()) return {};
 +            result.push_back({r->line.front(),mated_in(d),std::move(pv),d,d,""});
 +            if (result.size()+1>=count) break;
@@ -3228,10 +3329,6 @@ index 0000000..ab789a4
 +    }
 +    Path decision;
 +    Value decisionScore=VALUE_NONE;  // [CORALIA 変更] 順位の再照合後も初手と同じ行の値を保持。
-+    // This table lives for a single root. A prefix identifies board, hands,
-+    // side to move and the exact route by which it was reached.
-+    std::map<std::vector<u16>,Path> screened;
-+    std::map<std::vector<u16>,bool> inconclusive;
 +    usize nodes=0;
 +    int hashfull=0;
 +    Session(Position& p, Search::RootMoves& moves, Search::SearchManager& manager,
@@ -3264,6 +3361,7 @@ index 0000000..ab789a4
 +        // [CORALIA 追加] 新しい対局では前局の証明を破棄する。並行探索が有効で履歴と条件が一致するときだけ証明を引き継ぐ。
 +        if (savedGame!=game.load()) { saved.clear(); nextGuides.clear(); }
 +        savedGame=game.load();
++        bool terminalKnown=false;
 +        if (parallel) {
 +            Record r(root,filter,maximum,drawLimit);
 +            for (auto& g:nextGuides) if (g.record==r) {
@@ -3274,6 +3372,7 @@ index 0000000..ab789a4
 +            for (auto& c:saved) if (c.record==r) {
 +                proofs=c.list;
 +                attack=c.attack;
++                terminalKnown=!attack && proofs.empty();
 +                break;
 +            }
 +        }
@@ -3285,27 +3384,35 @@ index 0000000..ab789a4
 +        if (p.in_check() && filter) {
 +            dynamicRoot=!mgr.ponder && (limits.nodes || limits.movetime || limits.infinite);
 +
-+            Budget b=dynamicRoot ? share(true) : clockBudget();
-+            const auto start=BClock::now();
-+            // [CORALIA 1.0α4] 合駒の多い movetime では、並行探索を開始する前に
-+            // 基準手数と各合駒をまとめて確認する。初回の配分は５％に合駒１手ごと
-+            // に１ポイントを加え、最大25％。残りは従来どおり専用スレッドが処理。
-+            // 無制限検討の初回10ms、ノード指定の初回５％には影響しない。
-+            if (dynamicRoot && limits.movetime && !limits.nodes && !limits.infinite && start<rootEnd) {
-+                int pct=5;
-+                for (const auto& r:moves)
-+                    if (!r.pv.empty() && isBlock(p,r.pv.front()) && pct<25) ++pct;
-+                b.until=start+(rootEnd-start)/100*pct;
++            const MoveList<LEGAL_ALL> replies(p);
++            for (Move m:replies) if (isBlock(p,m)) pendingBlocks.push_back(m);
++            // [CORALIA 1.0β2] 直前の王手に対する全合法応手が合駒の場合だけ、
++            // N=0 の詰み上がりを調べる。途中局面の判定は defend の証明後だけ。
++            if (!pendingBlocks.empty() && pendingBlocks.size()==replies.size()) {
++                auto b=dynamicRoot && !limits.infinite ? share(true) : clockBudget();
++                // [CORALIA 1.0β2] 全応手が合駒の go nodes に限り、詰み上がりの初回検査に
++                // 通常探索用の１割を残して最大 BlockCap まで追加配分。総枠の計上は共通。
++                if (dynamicRoot && limits.nodes && !limits.infinite && !limits.movetime && !limits.depth)
++                    b.left=std::max(b.left,std::min<u64>(blockCap,fraction(limits.nodes,90)));
++                const auto start=BClock::now();
++                if (dynamicRoot && limits.movetime && !limits.nodes && !limits.infinite && start<rootEnd) {
++                    int pct=std::min(25,5+int(pendingBlocks.size()));
++                    b.until=start+(rootEnd-start)/100*pct;
++                }
++                const auto cap=b.left;
++                Interposition::Proof end(b,nullptr,0,0,true);
++                end.shared(progress,work);
++                if (terminalKnown || end.terminal(p,replies)) {
++                    hidden.swap(pendingBlocks);
++                    if (terminalKnown && diagnose)
++                        sync_cout << "info string CORALIA terminal inherited" << sync_endl;
++                    if (diagnose) sync_cout << "info string CORALIA terminal blocks verified" << sync_endl;
++                    blockLog("terminal",start,cap,allowedUs(b,start),end,hidden,pendingBlocks);
++                }
 +            }
-+            auto cap=b.left;
-+            Interposition::Proof pre(b,nullptr,0,0,dynamicRoot);
-+            if (dynamicRoot) pre.shared(progress,work);
-+            hidden=pre.find(p,&pendingBlocks);
-+            blockLog("pre",start,cap,allowedUs(b,start),pre,hidden,pendingBlocks);
-+            initialVisits=pre.used();
++            // 引き継いだ玉方の証明木から既に除外された無駄合は戻さない。
 +            if (!proofs.empty() && !attack)
-+                for (auto& r:moves)
-+                    if (!child(proofs,r.pv.front()) && isBlock(p,r.pv.front())) hidden.push_back(r.pv.front());
++                for (Move m:pendingBlocks) if (!child(proofs,m)) hidden.push_back(m);
 +        }
 +        ordinarySide=true;
 +        auto old=moves.size();
@@ -3340,7 +3447,9 @@ index 0000000..ab789a4
 +        pendingBlocks.erase(std::remove_if(pendingBlocks.begin(),pendingBlocks.end(),
 +            [&](Move m){return !has(allowed,m);}),pendingBlocks.end());
 +        if (proofs.empty()) attack=true;
-+        rootPending=dynamicRoot && !pendingBlocks.empty();
++        // [CORALIA 1.0β2] 時計使用時も早期終了用に保留を共有。確認の開始条件は変えない。
++        rootPending=(dynamicRoot || limits.depth || (limits.use_time_management() && !limits.ponderMode))
++                    && !pendingBlocks.empty();
 +        if (rootPending && !limits.nodes && limits.movetime) {
 +            quota.pending=&rootPending; quota.cancelled=&pool.stop;
 +            quota.normalLimit=limits.startTime+limits.movetime/10;
@@ -3372,7 +3481,7 @@ index 0000000..ab789a4
 +    }
 +    // [CORALIA N Edition 1.0α5] Claude版α4の深さ指定時の待機を移植。
 +    // 通常探索が先に指定深さに達しても、証明後の受けの比較を途中で切らない。
-+    // 未証明なら専用処理が通常探索のノード数に達した時点まで。いずれの場合も
++    // 未証明なら通常探索のノード数まで。合駒を含む根では元の初回検査枠も使う。
 +    // 追加の待機は通常探索の所要時間と１秒の長い方まで。stop 時は外側で中断。
 +    bool settling() {
 +        // use_time_management() は depth と時計を併記しても false になる。
@@ -3383,7 +3492,8 @@ index 0000000..ab789a4
 +        const auto now=BClock::now();
 +        if (settleEnd==BClock::time_point{})
 +            settleEnd=now+std::max<BClock::duration>(now-began,std::chrono::seconds(1));
-+        return now<settleEnd && (proved || work.load()<pool.nodes_searched());
++        return now<settleEnd && (proved || work.load()<pool.nodes_searched()
++            || (rootPending && work.load()<blockCap));
 +    }
 +    void join(){
 +        if (timer.joinable()) {
@@ -3415,15 +3525,7 @@ index 0000000..ab789a4
 +            p.set(base,&st);
 +            st.previous=prev; st.pliesFromNull=n;
 +            st.continuousCheck[BLACK]=a; st.continuousCheck[WHITE]=b;
-+            // [CORALIA 1.0α4] 予備判定の続きをこの専用スレッドで先に読む。
-+            // df-pn が１手でも未証明だと従来の事後検査に届かないので、無制限時は
-+            // run の早期終了（不詰・逆王手など）でも残りを独立に検査する。
-+            if (rootPending && !stopped()) resumeBlocks(p);
-+            if (!allBlocksHidden && !stopped()) run(p);
-+            if (limits.infinite && rootPending && !pendingBlocks.empty() && !stopped()) {
-+                List none;
-+                reviewBlocks(p,none);
-+            }
++            if (!stopped()) run(p);
 +            rootPending=false;
 +            workerDone=true;
 +        });
@@ -3437,8 +3539,8 @@ index 0000000..ab789a4
 +        Outcome state;
 +        Link path{};
 +    };
-+    Attempt probe(Position& p,int depth,Move only,u64 cap) {
-+        depth=std::min(depth,drawLimit-p.game_ply()+1);
++    Attempt probe(Position& p,int depth,Move only,u64 cap,bool board=false) {
++        if (!board) depth=std::min(depth,drawLimit-p.game_ply()+1);
 +        if (stopped() || depth<1 || !cap) return {Outcome::Stopped};
 +        if (limits.nodes) {
 +            auto used=pool.nodes_searched()+work.load();
@@ -3513,7 +3615,7 @@ index 0000000..ab789a4
 +                replies.push_back(compose(p,m,{answer},false));
 +            }
 +            if (interposes && filter && !blocks.expired()) {
-+                auto hide=useless(p,blocks);
++                auto hide=uselessAfterMate(p,blocks);
 +                replies.erase(std::remove_if(replies.begin(),replies.end(),[&](const Link& r) {
 +                    return has(hide,r->line.front());
 +                }),replies.end());
@@ -3689,7 +3791,7 @@ index 0000000..ab789a4
 +        order(proofs,true);
 +        publishProofs();
 +    }
-+    Link firstProof(Position& p,int depth,Bounds* bounds=nullptr,Move evasion=Move::none()) {
++    Link firstProof(Position& p,int depth,Bounds* bounds=nullptr,Move evasion=Move::none(),bool board=false) {
 +        // Ask about shorter mates before widening to the configured maximum.
 +        // A failed scout never limits the following full search.
 +        // An OR root needs a quick discovery. At an AND root, tightly
@@ -3705,7 +3807,7 @@ index 0000000..ab789a4
 +            if (fastAttack && width==7 && limits.movetime<400)
 +                scout=std::max<u64>(1,scout*limits.movetime/400);
 +            solver.prefer_supported(fastAttack);
-+            auto r=probe(p,width,Move::none(),std::min(nodeCap,scout));
++            auto r=probe(p,width,Move::none(),std::min(nodeCap,scout),board);
 +            solver.prefer_supported(false);
 +            if (bounds) bounds->remember(width,r.state);
 +            // 浅い不詰を証明できたときだけ、次の試行を攻守一往復分深くする。
@@ -3717,7 +3819,7 @@ index 0000000..ab789a4
 +            }
 +        }
 +        if (auto r=guided(p,evasion,depth)) return r;
-+        auto result=solve(p,depth,Move::none(),nodeCap);
++        auto result=probe(p,depth,Move::none(),nodeCap,board).path;
 +        if (auto r=guided(p,evasion,result ? int(result->line.size())-2 : depth)) return r;
 +        return result;
 +    }
@@ -3738,41 +3840,8 @@ index 0000000..ab789a4
 +        } else if (allBlocksHidden || std::any_of(ordinary.begin(),ordinary.end(),
 +                              [&](const Row& r){return r.move==m;})) send();
 +    }
-+    void inspectBlocks(Position& p, Budget& tests, Path priority, int estimate,
-+                       bool hints, const char* stage) {
-+        if (priority.empty() || tests.expired() || stopped()) return;
-+        auto start=BClock::now(); auto cap=tests.left;
-+        if (diagnose) sync_cout << "info string BLOCKSTART " << stage
-+                               << " pending " << priority.size() << " us "
-+                               << allowedUs(tests,start) << sync_endl;
-+        Interposition::Proof test(tests,hints ? &solver : nullptr,estimate,nodeCap,true);
-+        if (dynamicRoot) test.shared(progress,work);
-+        Path unfinished;
-+        auto hidden=test.find(p,&unfinished,&priority,[this,ply=p.game_ply()](Move m){excludeBlock(m,ply);});
-+        pendingBlocks.clear();
-+        for (Move m:priority) if (has(unfinished,m)) pendingBlocks.push_back(m);
-+        blockLog(stage,start,cap,allowedUs(tests,start),test,hidden,pendingBlocks);
-+    }
-+    void resumeBlocks(Position& p) {
-+        // 基準 N が求まっていれば、各合駒を丸ごと df-pn で解く前に、
-+        // 合駒を取って N 手以内か直接調べる。読み順のための df-pn はここでは不要。
-+        // ノード指定は残量の半分、時間指定は基準確定後なら残りの３／４まで。
-+        // 未完なら証明後に共通枠で再開する。
-+        auto b=share(false);
-+        if (limits.infinite && !limits.movetime && !limits.nodes) {
-+            // 初回の実測探索量に比例した先行分。その後の本検査には固定上限なし。
-+            b.left=std::max<u64>(1,initialVisits*3);
-+        } else {
-+            if (progress.exact<0 && progress.depth>7) return;
-+            if (limits.nodes) b.left/=2;
-+            if (b.until!=BClock::time_point::max()) {
-+                const auto now=BClock::now();
-+                if (now>=b.until) return;
-+                b.until=now+(b.until-now)/4*(progress.exact>=0 ? 3 : 2);
-+            }
-+        }
-+        inspectBlocks(p,b,pendingBlocks,0,false,"resume");
-+    }
++    // [CORALIA 1.0β2] 呼び出し元の専用探索でこの王手の詰みが確定したときだけ。
++    // 判定器は合駒以外の全応手から基準 N を確定できなければ何も除かない。
 +    void reviewBlocks(Position& p,List& found) {
 +        if (pendingBlocks.empty() || stopped() || (limits.nodes && !dynamicRoot)) return;
 +        Path priority;
@@ -3782,31 +3851,174 @@ index 0000000..ab789a4
 +            if (has(pendingBlocks,m)) priority.push_back(m);
 +            if (!isBlock(p,m)) estimate=std::max(estimate,int(r->line.size())-1);
 +        }
-+        // 不詰・上限到達で応手一覧を作れなかった場合も、保留手を落とさない。
-+        for (Move m:pendingBlocks) if (!has(priority,m)) priority.push_back(m);
 +        Budget tests=dynamicRoot ? share(false) : Budget{&halt,blockCap};
-+        inspectBlocks(p,tests,priority,estimate,true,"post");
++        if (priority.empty() || tests.expired()) return;
++        auto start=BClock::now(); auto cap=tests.left;
++        if (diagnose) sync_cout << "info string BLOCKSTART post pending " << priority.size()
++                               << " us " << allowedUs(tests,start) << sync_endl;
++        Interposition::Proof test(tests,estimate>7 ? &solver : nullptr,estimate,nodeCap,true);
++        test.shared(progress,work);
++        auto hidden=test.findAfterMate(p,&pendingBlocks,&priority,
++            [this,ply=p.game_ply()](Move m){excludeBlock(m,ply);});
++        blockLog("post",start,cap,allowedUs(tests,start),test,hidden,pendingBlocks);
 +        found.erase(std::remove_if(found.begin(),found.end(),[&](const Link& r) {
 +            return has(lateHidden,r->line.front());
 +        }),found.end());
 +    }
-+    // [CORALIA 追加] 玉方では対象の全応手に詰みの証明がそろってから公表し、各応手に対する攻め方の手順を順次短縮する。
++    // [CORALIA 1.0β2] 証明木を再生する２関数だけで使用。全応手を照合済みの
++    // 子の駒収支に、親の１手だけを加える。初手専用の値は親の手で置き換える。
++    // 持駒や盤面が異なる別の枝から評価を借りず、子の順序も compose と同じ。
++    static Link replayLine(Position& p,Move m,List replies,bool attacking) {
++        if (replies.size()>1) order(replies,!attacking);
++        auto result=std::make_shared<Route>();
++        auto& pv=result->line;
++        auto& cost=result->cost;
++        pv.reserve(1+(replies.empty()?0:replies.front()->line.size()));
++        pv.push_back(m);
++        if (!replies.empty()) {
++            const auto& tail=*replies.front();
++            pv.insert(pv.end(),tail.line.begin(),tail.line.end());
++            cost=tail.cost;
++        }
++        result->children=std::move(replies);
++        cost.destination=int(m.to_sq());
++        cost.origin=m.is_drop()?81:int(m.from_sq());
++        cost.code=int(m.to_u16());
++        const int value=Merit::worth(raw_type_of(p.piece_on(m.to_sq())));
++        cost.start=cost.ownStart=0;
++        if (attacking) {
++            cost.balance+=value;
++            if (m.is_drop()) {
++                cost.start=Merit::worth(m.move_dropped_piece());
++                cost.investment+=cost.start;
++                ++cost.units;
++            }
++        } else {
++            cost.balance-=value;
++            cost.taken+=value;
++            if (m.is_drop()) {
++                cost.ownStart=Merit::worth(m.move_dropped_piece());
++                cost.ownInvestment+=cost.ownStart;
++                ++cost.ownUnits;
++            }
++        }
++        return result;
++    }
++    // [CORALIA 1.0β2] 同じ王手への逃げ・取りについて既に得た証明木を利用する。
++    // 合駒を取った後も同じ手順が成立するか、現局面で全応手を再生する。
++    // 新しい受け、非合法手、千日手、手数超過があれば既存の探索に任せる。
++    // ここでは合駒を一切省略しない。取った駒の使用可否もまだ判定しない。
++    Link replay(Position& p,const List& tree,Square from,Square to,int left,Budget& b) {
++        if (left<1 || b.stop() || repeat(p)) return {};
++        if (!ledger) ++work;
++        auto m=tree.front()->line.front();
++        if (!m.is_drop() && m.from_sq()==from) {
++            if (to==m.to_sq() || p.empty(to) || color_of(p.piece_on(to))!=p.side_to_move()) return {};
++            m=p.to_move(m.is_promote() ? make_move_promote16(to,m.to_sq()) : make_move16(to,m.to_sq()));
++            from=SQ_NONE;
++        }
++        if (!legal(p,m) || !p.gives_check(m)) return {};
++        List replies;
++        {
++            Step check(p,m);
++            if (repeat(p)) return {};
++            for (auto a:MoveList<LEGAL_ALL>(p)) {
++                auto r=child(tree.front()->children,a);
++                if (!r || r->children.empty()) return {};
++                Link next;
++                { Step evasion(p,a); next=replay(p,r->children,from,to,left-2,b); }
++                if (!next) return {};
++                replies.push_back(replayLine(p,a,{next},false));
++            }
++        }
++        return replayLine(p,m,std::move(replies),true);
++    }
++    // 持駒の違う同型局面には手順だけを貸す。盤面・持駒に照らして
++    // 全応手を再生できた場合だけ採用する。異なる go には持ち越さない。
++    std::map<Key, List> continuationsByBoard;
++    Link reuseCapture(Position& p,Move block,const List& ordinaryProofs,Square original,
++                      Square current,int left,Budget& b) {
++        if (left<1 || b.stop() || repeat(p)) return {};
++        if (!ledger) ++work;
++        // 王手駒を移すだけで済む場合に限って証明木を再利用する。
++        for (auto m:MoveList<CHECKS_ALL>(p)) {
++            if (m.is_drop() || m.to_sq()!=block.to_sq() || !p.legal(m)
++                || (current!=SQ_NONE && m.from_sq()!=current)) continue;
++            List replies;
++            bool complete=true;
++            {
++                Step check(p,m);
++                if (repeat(p)) continue;
++                for (auto a:MoveList<LEGAL_ALL>(p)) {
++                    if (b.expired()) return {};
++                    Link next;
++                    auto r=child(ordinaryProofs,a);
++                    auto sq=original==SQ_NONE ? m.from_sq() : original;
++                    if (r && !r->children.empty()) {
++                        Step evasion(p,a);
++                        next=replay(p,r->children,sq,m.to_sq(),left-2,b);
++                        // 王手駒の位置で短い枝の詰め方が変わる場合だけ、
++                        // 既存の探索で同じ長さまで読む。元の証明を流用しない。
++                        const int n=int(r->children.front()->line.size());
++                        if (!next && n<=3 && n<=left-2 && !b.expired() && !repeat(p)) {
++                            auto& prior=continuationsByBoard[Key(p.state()->board_key)];
++                            if (!prior.empty()) next=replay(p,prior,SQ_NONE,SQ_NONE,n,b);
++                            if (!next && !b.expired()) {
++                                auto start=work.load();
++                                next=probe(p,n,Move::none(),std::min<u64>(b.left,128),true).path;
++                                b.left-=std::min(b.left,work.load()-start);
++                                if (next) prior={next};
++                            }
++                        }
++                    } else if (isBlock(p,a)) {
++                        Step evasion(p,a);
++                        next=reuseCapture(p,a,ordinaryProofs,sq,m.to_sq(),left-2,b);
++                    }
++                    if (!next) {complete=false;break;}
++                    replies.push_back(replayLine(p,a,{next},false));
++                }
++            }
++            if (complete) return replayLine(p,m,std::move(replies),true);
++        }
++        return {};
++    }
++    // [CORALIA 追加] 玉方では対象の全応手に詰みの証明がそろってから公表する。
 +    void defend(Position& p) {
-+        List found;
-+        for (auto m:allowed) {
-+            if (has(lateHidden,m)) continue;
++        List found,ordinaryProofs;
++        Path replies=allowed;
++        const bool classify=!pendingBlocks.empty() && !repeat(p);
++        if (classify) {
++            for (Move m:MoveList<LEGAL_ALL>(p))
++                if (!has(replies,m)) replies.push_back(m);
++            std::stable_partition(replies.begin(),replies.end(),[&](Move m){return !isBlock(p,m);});
++        }
++        bool complete=classify;
++        Budget reuse{&halt,blockCap,rootEnd};
++        for (auto m:replies) {
 +            if (stopped()) return;
 +            Link r=child(proofs,m);
++            const bool listed=has(allowed,m);
++            const bool block=classify && isBlock(p,m);
 +            if (!r) {
 +                Link answer;
 +                { Step after(p,m);
-+                  if (repeat(p)) return;
-+                  answer=firstProof(p,maximum-1,nullptr,m); }
-+                if (!answer) return;
++                  if (block && !ordinaryProofs.empty() && !reuse.expired())
++                      answer=reuseCapture(p,m,ordinaryProofs,SQ_NONE,SQ_NONE,maximum-1,reuse);
++                  if (!answer && !repeat(p)) answer=firstProof(p,maximum-1,nullptr,m,classify); }
++                if (!answer) {
++                    if (classify && complete && diagnose)
++                        sync_cout << "info string CORALIA root mate unconfirmed" << sync_endl;
++                    if (listed || limits.searchmoves.empty()) return;
++                    complete=false;
++                    continue;
++                }
 +                r=compose(p,m,{answer},false);
 +            }
-+            found.push_back(r);
++            if (classify && !block) ordinaryProofs.push_back(r);
++            if (listed) found.push_back(r);
 +        }
++        if (complete && diagnose)
++            sync_cout << "info string CORALIA root mate verified" << sync_endl;
 +        auto publish=[&] {
 +            std::lock_guard<std::mutex> lock(io);
 +            proofs=found;
@@ -3826,16 +4038,18 @@ index 0000000..ab789a4
 +            { Step after(p,m); answer=guided(p,m,int(r->line.size())-3); }
 +            if (answer) r=compose(p,m,{answer},false);
 +        }
-+        publish();
-+        if (pendingBlocks.empty()) rootPending=false;
-+        if (!pendingBlocks.empty() && !stopped() && (!limits.nodes || dynamicRoot)) {
++        if (complete && !stopped()) {
 +            order(found,false);
 +            reviewBlocks(p,found);
-+            publish();
-+            // CORALIA 試験。確定した候補を反映してから通常探索の待機を解く。
-+            rootPending=false;
-+            if (found.empty()) return;
 +        }
++        // [CORALIA 1.0β2] 短縮・無駄合の除外を済ませた全対象手で判定する。
++        // 表示順位の外や判定保留の応手でも、１つでも上限を超えれば公表しない。
++        const int remaining=drawLimit-p.game_ply()+1;
++        if (found.empty() || std::any_of(found.begin(),found.end(),[&](const Link& r) {
++            return int(r->line.size())>remaining;
++        })) { rootPending=false; return; }
++        publish();
++        rootPending=false;
 +        // Give every long defense a quick chance to shorten before doing
 +        // an expensive disproof. Publish each verified reduction.
 +        for (auto& r:found) {
@@ -3888,10 +4102,24 @@ index 0000000..ab789a4
 +        }
 +    }
 +    // [CORALIA 追加] 攻め方はまず詰みを見つけて手数の短縮を試み、続いて他の王手も初手に指定して調べる。
-+    void immediate(Position& p,Move m) {
++    void immediate(Position& p,Move m,bool directOnly=false) {
 +        if (attack && maximum>=1 && p.game_ply()<=drawLimit) {
 +            bool mate=false;
-+            { Step test(p,m); mate=!repeat(p) && MoveList<LEGAL_ALL>(p).size()==0; }
++            {
++                Step test(p,m);
++                if (repeat(p)) return;
++                const MoveList<LEGAL_ALL> replies(p);
++                mate=!replies.size();
++                // [CORALIA 1.0β2] １手詰の検査で、合駒だけが続く詰み上がりも扱う。
++                if (!directOnly && !mate && filter && std::all_of(replies.begin(),replies.end(),
++                        [&](Move a){return isBlock(p,a);})) {
++                    Budget b{&halt,blockCap,rootEnd};
++                    Interposition::Proof end(b,nullptr,0,0,true);
++                    Interposition::RootProgress local;
++                    end.shared(local,work);
++                    mate=end.terminal(p,replies);
++                }
++            }
 +            if (mate) offer(compose(p,m,{},true));
 +        }
 +    }
@@ -3911,7 +4139,9 @@ index 0000000..ab789a4
 +            offer(firstProof(p,maximum,&bounds));
 +        if (proofs.empty() && p.in_check()) {
 +            defend(p);
-+            if (!attack) return;
++            // 証明できなかった場合も、時計使用時の早期終了抑止はここまで。
++            if (limits.use_time_management()) rootPending=false;
++            if (!attack || allBlocksHidden) return;
 +        }
 +        // [CORALIA 1.0α2] df-pn の「実手数以内に詰まない」は、無駄合を除く
 +        // 比較の下限に使えない。短い実手数での探索は発見を早めるためだけに使う。
@@ -3998,6 +4228,13 @@ index 0000000..ab789a4
 +    }
 +    // [CORALIA 追加] 証明済みの連続王手を mate で先に出す。攻め方で MultiPV に空きがあれば通常探索の候補を補う。
 +    void send() {
++        // 深さ指定の初回検査中に無駄合を先に出さない。中断・未確認の場合は
++        // 保留していた通常の候補を finish で返す。無制限検討では保留しない。
++        if (limits.depth && rootPending && !proved && !stopped()) {
++            deferredRows=true;
++            return;
++        }
++        deferredRows=false;
 +        size_t index=0;
 +        auto emit=[&](Score score,const std::string& text,int depth,int sel,const std::string& bound) {
 +            Search::InfoFull info{};
@@ -4012,6 +4249,8 @@ index 0000000..ab789a4
 +            mgr.updates.onUpdateFull(info);
 +        };
 +        if (allBlocksHidden) {
++            if (sentResign || (limits.depth && !limits.searchmoves.empty() && !lateHidden.empty())) return;
++            sentResign=true;
 +            // [CORALIA 1.0α7] 初回・検討途中とも、無駄合だけが残る局面は cp と投了を通知。
 +            emit(Score::from_internal_value(USIEngine::to_cp(VALUE_MIN_EVAL)),"resign",1,1,"");
 +            return;
@@ -4049,33 +4288,6 @@ index 0000000..ab789a4
 +            emit(score,r.pv,r.depth,r.sel,r.bound);
 +            if (index>=count) return;
 +        }
-+    }
-+    // [CORALIA 追加] 通常探索の読み筋は無駄合や判定未完了の合駒の直前で止める。異なる局面の手順をつなぎ合わせない。
-+    // Remove a proved interposition in an ordinary continuation by stopping
-+    // before it. Never stitch a new suffix onto a different board position.
-+    std::string screen(const Path& pv,const std::string& text,Budget& b) {
-+        if (!filter || pv.size()<2) return text;
-+        std::vector<StateInfo> states(pv.size());
-+        size_t n=0;
-+        std::vector<u16> prefix;
-+        for (Move m:pv) {
-+            if (!legal(root,m)) break;
-+            if (n && isBlock(root,m)) {
-+                auto it=screened.find(prefix);
-+                if (it==screened.end()) {
-+                    if (b.expired() || inconclusive.count(prefix)) break;
-+                    auto omitted=useless(root,b);
-+                    if (b.expired()) {inconclusive[prefix]=true;break;}
-+                    it=screened.emplace(prefix,std::move(omitted)).first;
-+                }
-+                if (has(it->second,m)) break;
-+            }
-+            prefix.push_back(m.to_u16());
-+            root.do_move(m,states[n++]);
-+        }
-+        auto len=n;
-+        while (n) root.undo_move(pv[--n]);
-+        return len==pv.size() ? text : notation(Path(pv.begin(),pv.begin()+len));
 +    }
 +    // [CORALIA 追加] 同じ局面・同じ上限で同じ検証を深さごとに繰り返さない。
 +    int lastDefenseBound=0;
@@ -4122,7 +4334,7 @@ index 0000000..ab789a4
 +        }
 +    }
 +    void update(Rows fresh,usize searched,int fullness) {
-+        // [CORALIA 追加 0.3.5] 表示用の無駄合処理が通常探索の PV を切る前に渡す。
++        // [CORALIA 追加 0.3.5] 通常探索の PV は詰みの検証に向けた手掛かりに限る。
 +        if (parallel && !halt)
 +            for (const auto& r:fresh)
 +                if (r.bound.empty()) guides.learn(root,r.value,r.pv,maximum);
@@ -4191,28 +4403,8 @@ index 0000000..ab789a4
 +                ordered.push_back(r);
 +            fresh.swap(ordered);
 +        } else { decision.clear(); defenseReview.hidden.clear(); }
-+        if (filter) for (auto& r:fresh) {
-+            if (r.pv.empty()) continue;
-+            Path pv;
-+            std::istringstream tokens(r.pv);
-+            std::string token;
-+            while (tokens>>token) {
-+                auto m=USIEngine::to_move16(token);
-+                if (!m.is_ok()) break;
-+                pv.push_back(Move(m.to_u16()));
-+            }
-+            // Expand compact moves on the exact board of each ply.
-+            std::vector<StateInfo> states(pv.size());
-+            size_t n=0;
-+            for (Move& m:pv) {
-+                m=root.to_move(Move16(m.to_u16()));
-+                if (!legal(root,m)) break;
-+                root.do_move(m,states[n++]);
-+            }
-+            pv.resize(n);
-+            while (n) root.undo_move(pv[--n]);
-+            r.pv=screen(pv,r.pv,b);
-+        }
++        // [CORALIA 1.0β2] 通常探索の読み筋はそのまま。連続王手の証明が
++        // そろった手順だけを別途、証明木で無駄合判定したうえで表示する。
 +        std::lock_guard<std::mutex> lock(io);
 +        ordinary=std::move(fresh);
 +        nodes=searched;hashfull=fullness;
@@ -4220,12 +4412,20 @@ index 0000000..ab789a4
 +    }
 +    // [CORALIA 追加] 終了時に詰みの証明があればその第 1 候補を着手に使う。なければ通常探索に基づく専用順位を用い、
 +    // どちらもなければ false を返して NAGISA の着手選択に戻す。
-+    bool workersFinalized=false;
++    bool workersFinalized=false,deferredRows=false;
 +    bool finish(const Search::RootMoves& moves, bool hidePonder=false) {
 +        // [CORALIA α6] 補助側の順位を引き取って再入する場合も証明木は一度だけ保存。
 +        if (!workersFinalized) {
 +            workersFinalized=true;
 +            join();
++            // [CORALIA 1.0β2] 時間制御時、通常探索の１手詰で専用側より先に終了した場合。
++            // 評価値だけでは確定せず、王手後に合法応手がゼロの候補のみ採る。
++            // 停止後に合駒の再帰検査や df-pn は始めない。
++            if (limits.use_time_management() && attack && proofs.empty()
++                && !moves.empty() && moves.front().score==mate_in(1)) {
++                for (Move m:allowed)
++                    if (!has(lateHidden,m) && root.gives_check(m)) immediate(root,m,true);
++            }
 +            if (diagnose) sync_cout << "info string BLOCKEND ordinary " << pool.nodes_searched()
 +                        << " work " << work.load() << sync_endl;
 +            // [CORALIA 1.0α2] 全候補の無駄合が後から確定した場合も、予備判定で
@@ -4233,7 +4433,10 @@ index 0000000..ab789a4
 +            if (allBlocksHidden) { mgr.updates.onBestmove("resign",""); return true; }
 +            if (parallel && limits.searchmoves.empty()) guides.save(root,filter,maximum,drawLimit);
 +        }
-+        if (proofs.empty() && current.rows.empty() && alternatives.empty() && lateHidden.empty()) return false;
++        if (proofs.empty() && current.rows.empty() && alternatives.empty() && lateHidden.empty()) {
++            if (deferredRows) send();
++            return false;
++        }
 +        // [CORALIA 変更] 停止直前に判明した成・不成の重複も、確定済みの次点から補う。
 +        while (needReplacement(moves,ordinaryCount)) ++ordinaryCount;
 +        Rows latest;
@@ -4254,10 +4457,12 @@ index 0000000..ab789a4
 +            decision=best->line;
 +            // [CORALIA 追加] 検討で第 2 候補以降を選ぶ場合や 2 手進める場合に備え、各初手とその応手の先の証明木を保存する。
 +            // Any displayed candidate can be played on a GUI, including PV2.
-+            for (auto& route:proofs) if (!route->children.empty()) {
++            // [CORALIA 1.0β2] 詰み上がりでは有効な応手が０手でも証明済み。
++            // 同じ棋譜で１手進んだときに、合駒だけを再び候補に戻さない。
++            for (auto& route:proofs) if (!route->children.empty() || attack) {
 +                Step first(root,route->line.front());
 +                saved.push_back({Record(root,filter,maximum,drawLimit),route->children,!attack});
-+                for (auto& reply:route->children) if (!reply->children.empty()) {
++                for (auto& reply:route->children) if (!reply->children.empty() || !attack) {
 +                    Step second(root,reply->line.front());
 +                    saved.push_back({Record(root,filter,maximum,drawLimit),reply->children,attack});
 +                }
@@ -4867,7 +5072,7 @@ index 10c058c..4f441bd 100644
  
  			// それぞれの指し手に対して点数をつける。
 diff --git a/misc.cpp b/misc.cpp
-index ca36c12..4368e39 100644
+index ca36c12..5e0047e 100644
 --- a/misc.cpp
 +++ b/misc.cpp
 @@ -268,28 +268,9 @@ std::string engine_info(const std::string& engine_name,
@@ -4897,7 +5102,7 @@ index ca36c12..4368e39 100644
 -                // やねうら王 "yaneurao";
 -                // ふかうら王 "Tadao Yamaoka , yaneurao";
 +		// [CORALIA 変更] 名前ファイルのない場合も版、土台、作者を通知。
-+        engine_name_ = "CORALIA N3 Edition 1.0β";
++        engine_name_ = "CORALIA N3 Edition 1.0β2";
 +        engine_author_ = "Natsumi Okishima, ChatGPT and Claude / NAGISA_V3.1 by nagisa / YaneuraOu";
  	}
  

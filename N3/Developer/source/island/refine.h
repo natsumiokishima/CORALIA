@@ -5,6 +5,7 @@
 
 #include "../usi.h"
 #include "lines.h"
+#include "settings.h"
 
 namespace YaneuraOu::Island {
 namespace Refinement {
@@ -28,8 +29,10 @@ class Search {
     // Complete a whole distance before comparing costs. Do this separately
     // for every reply: a shorter branch need not spend its sibling's budget
     // of plies, even if that sibling sets the displayed principal variation.
-    Link shortest(Position& p, int cap) {
-        if (cap < 1 || stopped() || repeat(p)) return {};
+    // [CORALIA 1.0β2] 合駒を取る王手だけは、表示手数を超える最後の一巡でも
+    // 読む。合駒とその取りを省けるかは、全応手の詰みを確認した後に決める。
+    Link shortest(Position& p, int cap, Square block, int ply) {
+        if (cap < 1 || ply >= MaxPly || stopped() || repeat(p)) return {};
         Path candidates;
         // [CORALIA 追加 0.3.5] 読み筋途中の逆王手では王手回避を兼ねる王手だけを読む。
         if (p.in_check()) {
@@ -40,10 +43,13 @@ class Search {
                 if (p.legal(m)) candidates.push_back(m);
         }
         if (candidates.empty()) return {};
-        for (int n = 1; n <= cap; n += 2) {
+        const int limit = cap + (block == SQ_NONE ? 0 : 2);
+        for (int n = 1; n <= limit; n += 2) {
             Link best;
             for (Move m : candidates) {
-                Link trial = attack(p, m, n);
+                if (n > cap && m.to_sq() != block) continue;
+                Link trial = attack(p, m, n, ply);
+                if (n > cap && trial) return trial;
                 if (interrupted) return {};
                 if (trial && (!best || trial->line.size() < best->line.size()
                     || (trial->line.size() == best->line.size()
@@ -55,20 +61,20 @@ class Search {
         return {};
     }
 
-    bool answer(Position& p, Move reply, int cap, List& replies) {
+    bool answer(Position& p, Move reply, int cap, List& replies, int ply, Square block=SQ_NONE) {
         if (cap < 3) return false;
         Link next;
         {
             Step evasion(p, reply);
-            next = shortest(p, cap - 2);
+            next = shortest(p, cap - 2, block, ply + 2);
         }
         if (!next) return false;
         replies.push_back(compose(p, reply, {std::move(next)}, false));
         return true;
     }
 
-    // [CORALIA 追加] 王手後の受けを一手ずつ調べる。無駄合の除外が有効でも、判定が済んでいない合駒には詰みの証明を求める。
-    Link attack(Position& p, Move check, int cap) {
+    // [CORALIA 1.0β2] 合駒以外の応手を先に読み切る。詰み上がりは N=0。
+    Link attack(Position& p, Move check, int cap, int ply) {
         if (stopped()) return {};
         List replies;
         {
@@ -77,11 +83,16 @@ class Search {
             Path blocks;
             // An ordinary flight or capture can refute the trial immediately.
             // Obtain a Kakinoki proof only if all these replies are covered.
-            for (Move reply : MoveList<LEGAL_ALL>(p)) {
+            const MoveList<LEGAL_ALL> legalReplies(p);
+            for (Move reply : legalReplies) {
                 if (filter && isBlock(p, reply)) blocks.push_back(reply);
-                else if (!answer(p, reply, cap, replies)) return {};
+                else if (!answer(p, reply, cap, replies, ply)) return {};
             }
             if (!blocks.empty()) {
+                const bool terminalOnly=replies.empty();
+                if (!terminalOnly)
+                    for (Move reply:blocks)
+                        if (!answer(p,reply,cap,replies,ply,reply.to_sq())) return {};
                 Budget local = interpositions;
                 // [CORALIA 1.0α2] 詰み確定後の初手比較では局面ごとの無駄合判定と
                 // 初手全体の検証上限をともに守る。先に読んだ別の合駒が１回分を
@@ -90,15 +101,26 @@ class Search {
                 const auto before=local.left;
                 local.until = std::min(local.until, work.until);
                 if (!local.cancel) local.cancel = work.cancel;
-                const Path hidden = Interposition::Proof(local,nullptr,0,0,perPosition).find(p);
+                Interposition::Proof classifier(local,nullptr,0,0,perPosition);
+                Path hidden;
+                if (replies.empty()) {
+                    if (classifier.terminal(p,legalReplies)) hidden=blocks;
+                } else {
+                    hidden=classifier.findAfterMate(p);
+                    replies.erase(std::remove_if(replies.begin(),replies.end(),[&](const Link& r){
+                        return has(hidden,r->line.front());
+                    }),replies.end());
+                }
                 if (perPosition) {
                     work.left-=before-local.left;
                     if (local.expired()) incomplete=true;
                 } else interpositions.left = local.left;
-                // Unclassified moves remain real defenses. In particular
-                // a zero budget can never turn a block into a null pair.
-                for (Move reply : blocks)
-                    if (!has(hidden, reply) && !answer(p, reply, cap, replies)) return {};
+                if (terminalOnly && hidden.empty())
+                    for (Move reply:blocks)
+                        if (!answer(p,reply,cap,replies,ply)) return {};
+                // 未確認の合駒も含め、残った応手はすべて手数内に収める。
+                for (const auto& r:replies)
+                    if (int(r->line.size()) >= cap) return {};
             }
         }
         return compose(p, check, std::move(replies), true);
@@ -110,8 +132,8 @@ class Search {
 
     bool complete() const {return !interrupted && !incomplete;}
 
-    Link bestAttack(Position& p,int maximum) {
-        return shortest(p,std::min(maximum,int(MAX_PLY)-1));
+    Link bestAttack(Position& p,int maximum,Square block=SQ_NONE,int ply=0) {
+        return shortest(p,std::min(maximum,int(MAX_PLY)-1),block,ply);
     }
 
     // [CORALIA 追加] 初手を固定する場合も、受け方の応手ごとにその先の最短手順を調べる。
@@ -120,7 +142,7 @@ class Search {
             || repeat(p)) return {};
         // The root move is fixed. Its longest effective defense determines
         // distance; no iterative re-search of this entire root is needed.
-        return attack(p, required, std::min(maximum, int(MAX_PLY) - 1));
+        return attack(p, required, std::min(maximum, int(MAX_PLY) - 1), 0);
     }
 };
 } // namespace Refinement

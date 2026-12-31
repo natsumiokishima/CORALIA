@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0
-"""[CORALIA 1.0β] 追加40局から、初回に無駄合だけが残る３局面の投了表示を検証。"""
+"""[CORALIA 1.0β2] 追加40局から、初回に無駄合だけが残る３局面の投了表示を検証。"""
 import argparse
 from pathlib import Path
 import queue
@@ -126,7 +126,7 @@ def suite(engine):
     for name, position, blocks in CASES:
         for width, command in ((1, "go movetime 250"), (5, "go movetime 5000"), (5, "go infinite")):
             lines = search(engine, position, width, command)
-            pre = [HIDDEN_BLOCKS.match(s) for s in lines if s.startswith("info string BLOCKTEST pre ")]
+            pre = [HIDDEN_BLOCKS.match(s) for s in lines if s.startswith("info string BLOCKTEST terminal ")]
             check(len(pre) == 1 and pre[0] and set(pre[0][1].split()) == blocks,
                   (name, command, "initial exclusions", lines[:5]))
             check(rows(lines) == [RESIGN] and lines[-1] == "bestmove resign",

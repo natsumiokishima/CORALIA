@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0
-"""Run the fixed-depth comparison and the seventeen regression suites.
+"""Run the fixed-depth comparison and the eighteen regression suites.
 Examples (prefix arguments, if used, must come last):
   python Developer/tests/run_all.py engine/CORALIA_AVX2.exe --logs logs/AVX2
   python Developer/tests/run_all.py engine/CORALIA_AVXVNNI.exe --logs logs/VNNI --time-scale 30 --prefix <sde.exe> -adl --
@@ -66,6 +66,7 @@ def main():
             ("test_review", binary, "--logs", str(review)),
             ("test_continuity", binary),
             ("test_blocks", binary),
+            ("test_mate_gate", binary, "--logs", str(logs / "mate-gate")),
             ("test_economy", binary),
             ("test_repetition", binary),
             ("test_short", binary),
@@ -116,7 +117,7 @@ def main():
                     continue
                 raise SystemExit(f"FAIL {title} {name} (exit {proc.returncode})")
     extended = " plus 25 alpha2 history checks" if args.alpha2 else ""
-    print(f"PASS {title} fixed-depth comparison and 17 regression suites{extended} ({time.monotonic()-started:.1f}s)",
+    print(f"PASS {title} fixed-depth comparison and 18 regression suites{extended} ({time.monotonic()-started:.1f}s)",
           flush=True)
 
 

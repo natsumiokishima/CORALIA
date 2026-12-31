@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0
-"""CORALIA N3 Edition 1.0β. Check which interpositions appear in USI candidates.
+"""CORALIA N3 Edition 1.0β2. Check which interpositions appear in USI candidates.
 
 From the package root:
     python Developer/tests/test_blocks.py ./CORALIA.exe
@@ -15,7 +15,8 @@ GenerateAllLegalMoves=true must also work where the search examines only
 captures and has no continuation history.
 
 These are position tests. Each SFEN contains the real board and both hands.
-The first 15 fixtures retain the supplied Floodgate expectations. For the
+The first 15 fixtures retain the supplied Floodgate move sets. When an
+evasion escapes mate, beta b requires all candidates to remain. For the
 last fixture the source is the ShogiIsland capture at move 185. All 16 sets
 of legal moves with filtering off were cross-checked with cshogi 1.3.4.
 Python 3.8+, standard library. Timeout is a watchdog per USI command.
@@ -32,7 +33,8 @@ from pathlib import Path
 
 
 # Floodgate timestamp (or player pair), SFEN including next move number,
-# ordinary escapes AND effective blocks, proven ineffective blocks.
+# beta 1 escapes and effective blocks, beta 1 excluded blocks.
+# Keep these sets intact to compare the behavior with and without a proof.
 CASES = (
     ("20260920223003",
      "g3S4/2P4+R1/p1l2s2G/4l1sn1/7k+b/4pP1nn/PP1P1+BL1R/3K5/1+n1G5 w 4Pgsl7p 176",
@@ -83,6 +85,16 @@ CASES = (
      "l7l/2+P2n1s1/p2p3k1/2g5p/2pbp1+R2/6S1P/Pp1PPPS2/B4GKR1/L8 w G2N2Pgsnl4p 186",
      "2c1b 2c1c", " ".join(piece + "*2" + rank for piece in "GSNLP" for rank in "defg")),
 )
+# At least one defense prevents a complete continuous-check mate proof.
+# The specified legal defense was checked separately with cshogi DfPn.
+# No root block may be classified in any of these positions.
+NO_MATE = {
+    "20260920223001",  # B*5a
+    "20260920213000",  # N*7h
+    "20260920100005",  # S*4b
+    "20260920213002",  # P*5f
+    "20261217213002",  # G*7b
+}
 MULTIPV = 32
 
 
@@ -95,7 +107,7 @@ class Engine:
     def __init__(self, exe, timeout):
         self.timeout = limit(timeout)
         self.output = queue.Queue()
-        self.proc = open_engine(exe)
+        self.proc = open_engine(exe, trace=True)
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
@@ -190,7 +202,7 @@ def run(exe, timeout, filtering):
             label = f"{game} ply={ply} AddOn={filtering}"
             expected, hidden = set(kept.split()), set(removed.split())
             require(not expected & hidden and len(expected | hidden) <= MULTIPV, label)
-            if not filtering:
+            if not filtering or game in NO_MATE:
                 expected |= hidden
             engine.exchange("isready", "readyok")
             engine.send("usinewgame")
@@ -200,6 +212,10 @@ def run(exe, timeout, filtering):
                 # thread starts. Require the same mate PV for each lance.
                 command = timed("go movetime 100") if filtering and game == "20260920203006" else "go depth 3"
                 lines = engine.exchange(command, "bestmove")
+                if game in NO_MATE or not filtering:
+                    require(not any(s.startswith(("info string BLOCKTEST ", "info string BLOCKSTART ",
+                                                  "info string CORALIA blocks ply ")) for s in lines),
+                            label + " ran block classification without a proof or while disabled")
                 if game == "20260920203006":
                     # Two legal lance moves lead to the same reply 1i6d.
                     # Only CORALIA merges them. Test each separately as well.

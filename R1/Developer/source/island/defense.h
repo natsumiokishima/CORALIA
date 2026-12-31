@@ -20,14 +20,18 @@ class DefenseReview {
             if (repeat(p)) return {};
             Path legalReplies,hidden;
             bool blocks=false;
-            for (Move a:MoveList<LEGAL_ALL>(p)) {
+            const MoveList<LEGAL_ALL> all(p);
+            for (Move a:all) {
                 legalReplies.push_back(a);
                 blocks|=isBlock(p,a);
             }
-            if (filter && blocks) hidden=Interposition::Proof(b,nullptr,0,0,true).find(p);
+            if (filter && blocks && Interposition::Proof(b,nullptr,0,0,true).terminal(p,all))
+                hidden=legalReplies;
             for (Move a:legalReplies) {
                 if (has(hidden,a)) continue;
                 if (i+2>=path.size() || b.stop()) return {};
+                // [CORALIA 1.0β2] 合駒を取る王手を、短縮手順の検証にも含める。
+                const Square block=filter && isBlock(p,a) ? a.to_sq() : SQ_NONE;
                 Link next;
                 {
                     Step reply(p,a);
@@ -36,12 +40,20 @@ class DefenseReview {
                     else {
                         // 合駒の判定を含め、通常の詰み短縮と同じ時間・ノード制限を共有。
                         Refinement::Search other(b,b,filter);
-                        next=other.bestAttack(p,int(path.size()-i-2));
+                        next=other.bestAttack(p,int(path.size()-i-2),block,int(i)+2);
                     }
                 }
                 if (!next || b.expired()) return {};
                 replies.push_back(compose(p,a,{std::move(next)},false));
             }
+            if (filter && blocks && hidden.empty() && !b.expired()) {
+                hidden=Interposition::Proof(b,nullptr,0,0,true).findAfterMate(p);
+                replies.erase(std::remove_if(replies.begin(),replies.end(),[&](const Link& r){
+                    return has(hidden,r->line.front());
+                }),replies.end());
+            }
+            for (const auto& r:replies)
+                if (r->line.size() >= path.size()-i) return {};
         }
         if (b.expired()) return {};
         return compose(p,m,std::move(replies),true);
